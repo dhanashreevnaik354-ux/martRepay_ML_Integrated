@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartRepay — Revenue-Based Adaptive Repayment for Gig Workers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-800: #115E59;
+      --teal-700: #0F766E;
+      --teal-600: #0D9488;
+      --teal-50: #F0FDFA;
+      --emerald-600: #059669;
+      --emerald-50: #ECFDF5;
+      --bg-canvas: #F7F9FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --ink-900: #111827;
+      --ink-700: #374151;
+      --ink-500: #6B7280;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-900);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* Clean Light Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--teal-700); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--ink-500); display: block; }
+
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 13.5px; font-weight: 500; color: var(--ink-700); }
+    .nav-links a:hover { color: var(--teal-700); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 38px; padding: 0 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary { background: var(--teal-700); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--teal-600); }
+    .btn-outline { background: #FFFFFF; color: var(--ink-900); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    /* Clean Light Hero */
+    .hero {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 56px 0 64px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      background: var(--emerald-50); border: 1px solid #A7F3D0; color: var(--teal-800);
+      font-size: 12px; font-weight: 600; margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 14px; font-size: 36px; line-height: 1.16; font-weight: 700;
+      letter-spacing: -0.025em; color: var(--ink-900);
+    }
+    .hero p { margin: 0 0 24px; font-size: 15.5px; color: var(--ink-700); max-width: 590px; }
+    .hero-cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .hero-meta-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .hero-stat {
+      padding: 13px 14px; border-radius: 10px;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+    }
+    .hero-stat-k { font-size: 11px; color: var(--ink-500); text-transform: uppercase; font-weight: 600; }
+    .hero-stat-v { font-size: 14.5px; font-weight: 700; color: var(--teal-700); margin-top: 2px; }
+
+    .pipeline-card {
+      background: var(--bg-subtle); border-radius: 12px; padding: 22px;
+      border: 1px solid var(--border); box-shadow: var(--shadow-md);
+    }
+    .pipeline-title {
+      font-size: 14px; font-weight: 700; color: var(--ink-900);
+      margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .stage-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .stage-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .stage-num {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: var(--teal-50); border: 1px solid #99F6E4; color: var(--teal-700);
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+    }
+    .stage-item h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink-900); }
+    .stage-item p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-500); }
+
+    .section { padding: 52px 0; }
+    .section-white { background: #FFFFFF; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-head { margin-bottom: 26px; max-width: 680px; }
+    .section-kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal-700); margin-bottom: 6px; }
+    .section-head h2 { margin: 0 0 8px; font-size: 24px; font-weight: 700; color: var(--ink-900); }
+    .section-head p { margin: 0; color: var(--ink-500); font-size: 14.5px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; box-shadow: var(--shadow-sm);
+    }
+    .card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink-900); }
+    .card p { margin: 0; font-size: 13.5px; color: var(--ink-700); }
+
+    .platform-tile {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px 12px; text-align: center; font-weight: 700; font-size: 13.5px; color: var(--ink-900);
+      box-shadow: var(--shadow-sm);
+    }
+    .platform-tile span { display: block; font-size: 11px; font-weight: 500; color: var(--teal-700); margin-top: 3px; }
+
+    .footer {
+      background: #FFFFFF; border-top: 1px solid var(--border);
+      color: var(--ink-500); padding: 24px 0; font-size: 12.5px;
+    }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 36px 0 44px; }
+      .hero h1 { font-size: 27px; }
+      .hero-meta-row, .grid-3 { grid-template-columns: 1fr; }
+      .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand-sub, .nbfc-header-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a id="smartrepayLogoLink" href="/index.html" class="brand">
+        <div class="brand-icon">SR</div>
+        <div>
+          <span class="brand-title">SmartRepay</span>
+          <span class="brand-sub">Revenue-Based Credit &amp; Repayment</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#home">Home</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#controls">Data &amp; Security</a>
+      </nav>
+
+      <div class="header-actions" id="headerActions">
+        <a id="primaryWorkerCta" href="/login.html" class="btn btn-primary">Worker Sign In</a>
+        <a id="primaryNbfcCta" href="/nbfc_login.html" class="btn btn-outline nbfc-header-btn">NBFC Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">Revenue-Based Repayment Platform for Gig Workers</div>
+        <h1>Repayments that automatically adapt to real platform earnings.</h1>
+        <p>
+          SmartRepay evaluates gig workers using verified earnings statements, authorized multi-platform connectors, and rule-based credit scoring—recalculating upcoming installments automatically as actual earnings rise, dip, or pause.
+        </p>
+        <div class="hero-cta-row">
+          <a id="heroWorkerBtn" href="/login.html" class="btn btn-primary">Worker Account Access</a>
+          <a id="heroNbfcBtn" href="/nbfc_login.html" class="btn btn-outline">NBFC Underwriting Desk</a>
+        </div>
+        <div class="hero-meta-row">
+          <div class="hero-stat">
+            <div class="hero-stat-k">Repayment Basis</div>
+            <div class="hero-stat-v">Actual Earnings Only</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-k">Multi-Platform Sync</div>
+            <div class="hero-stat-v">Consolidated Income</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-k">Hardship Safeguard</div>
+            <div class="hero-stat-v">₹0 Forced Deduction</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-card">
+        <h2 class="pipeline-title">Revenue-Based Repayment Architecture</h2>
+        <div class="stage-item">
+          <div class="stage-num">1</div>
+          <div>
+            <h3>Consented Multi-Platform Connections</h3>
+            <p>Connect Zomato, Blinkit, Swiggy, Uber, Ola, or Rapido via OAuth consent or authorized statements—never passwords.</p>
+          </div>
+        </div>
+        <div class="stage-item">
+          <div class="stage-num">2</div>
+          <div>
+            <h3>Deduplicated Earnings Consolidation</h3>
+            <p>Ingests daily &amp; weekly payouts, incentives, deductions, active days, and payout statuses without duplicate counting.</p>
+          </div>
+        </div>
+        <div class="stage-item">
+          <div class="stage-num">3</div>
+          <div>
+            <h3>Automatic Backend Recalculation</h3>
+            <p>New earnings automatically update repayment capacity, versioned schedules, audit trails, and worker/NBFC alerts.</p>
+          </div>
+        </div>
+        <div class="stage-item">
+          <div class="stage-num">4</div>
+          <div>
+            <h3>Transparent Underwriting &amp; Provenance</h3>
+            <p>Keeps live API, verified PDF statements, simulated test feeds, and advisory ML predictions clearly labelled apart.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="platforms" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Supported Gig Ecosystem</div>
+        <h2>Consolidated Across Six Major Gig Platforms</h2>
+        <p>Workers operating across multiple delivery or mobility apps have verified earnings consolidated before calculating weekly repayment capacity.</p>
+      </div>
+      <div class="grid-6">
+        <div class="platform-tile">Zomato<span>Food Delivery</span></div>
+        <div class="platform-tile">Blinkit<span>Quick Commerce</span></div>
+        <div class="platform-tile">Swiggy<span>Food &amp; Instamart</span></div>
+        <div class="platform-tile">Uber<span>Mobility Partner</span></div>
+        <div class="platform-tile">Ola<span>Mobility Partner</span></div>
+        <div class="platform-tile">Rapido<span>Bike &amp; Auto</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section section-white">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">How It Works</div>
+        <h2>Automated Income Monitoring Without Manual Re-entry</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Connect &amp; Verify</h3>
+          <p>Workers register once, complete OTP &amp; masked PAN verification, and authorize platform connections or PyMuPDF-verified payout PDFs.</p>
+        </div>
+        <div class="card">
+          <h3>2. Ingest &amp; Consolidate</h3>
+          <p>Platform syncs or verified PDFs consolidate net earnings, incentives, active days, and payout delays across all connected accounts.</p>
+        </div>
+        <div class="card">
+          <h3>3. Auto-Adjust &amp; Notify</h3>
+          <p>Repayments scale downward on lower earnings, pause on ₹0/delayed payouts, and inform both worker and NBFC with full audit logs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="controls" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Data Provenance &amp; Security</div>
+        <h2>Strict Separation of Verified Data, Predictions, and Tests</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero Password Collection</h3>
+          <p>SmartRepay never requests or stores worker credentials for delivery or ride-hailing apps, enforcing consent scopes on every connection.</p>
+        </div>
+        <div class="card">
+          <h3>Honest Integration Readiness</h3>
+          <p>Adapters support OAuth2/webhook partner credentials when provisioned and transparently flag unconfigured APIs vs. statement/test fallbacks.</p>
+        </div>
+        <div class="card">
+          <h3>Auditable Financial Ledger</h3>
+          <p>Completed repayments are preserved across schedule versions, with remaining loan balances protected against double deduction or silent erasure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="section section-white">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">System Blueprint</div>
+        <h2>Future Integration Architecture &amp; Academic Scope</h2>
+        <p>Clear separation between currently implemented academic demonstration modules and future production integrations requiring official partner credentials.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:20px; padding:18px;">
+        <h3 style="margin:0 0 12px; font-size:15px; color:#0F766E;">Authorised End-to-End Integration Flow</h3>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px; font-weight:600;">
+          <span style="padding:8px 12px; border-radius:8px; background:#F0FDFA; border:1px solid #99F6E4; color:#115E59;">1. Gig Worker Platforms</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#F0FDFA; border:1px solid #99F6E4; color:#115E59;">2. Authorised Data Connectors</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#F0FDFA; border:1px solid #99F6E4; color:#115E59;">3. Earnings Verification</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#EFF6FF; border:1px solid #BFDBFE; color:#1E40AF;">4. SmartRepay Algorithms (1–3)</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#EFF6FF; border:1px solid #BFDBFE; color:#1E40AF;">5. Adaptive Repayment Engine</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#FEF3C7; border:1px solid #FDE68A; color:#92400E;">6. NBFC Decision System</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#F8FAFC; border:1px solid #CBD5E1; color:#334155;">7. Authorised Payment Provider</span>
+          <span style="color:#64748B;">→</span>
+          <span style="padding:8px 12px; border-radius:8px; background:#F8FAFC; border:1px solid #CBD5E1; color:#334155;">8. Repayment &amp; Settlement Records</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:18px; overflow-x:auto;">
+        <h3 style="margin:0 0 12px; font-size:15px; color:#0F766E;">Current Academic Implementation vs. Future Integration Status</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#F8FAFC; border-bottom:1px solid #CBD5E1; text-align:left;">
+              <th style="padding:8px 10px;">System Capability</th>
+              <th style="padding:8px 10px;">Current Status</th>
+              <th style="padding:8px 10px;">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Synthetic Earnings Simulation</td><td style="padding:8px 10px;"><strong style="color:#0F766E;">Implemented (Demo Only)</strong></td><td style="padding:8px 10px;">Dataset-driven background ride/delivery events labelled <code>SYNTHETIC_SIMULATION</code>.</td></tr>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Rule-Based Credit Assessment (Algorithm 1)</td><td style="padding:8px 10px;"><strong style="color:#0F766E;">Implemented</strong></td><td style="padding:8px 10px;">Deterministic 300–900 scoring with 4-month tenure &amp; progressive limits.</td></tr>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Random Forest Income Estimation (Algorithm 2)</td><td style="padding:8px 10px;"><strong style="color:#0F766E;">Implemented</strong></td><td style="padding:8px 10px;">Trained scikit-learn model providing advisory monthly net income estimates.</td></tr>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Adaptive Repayment Simulation (Algorithm 3)</td><td style="padding:8px 10px;"><strong style="color:#0F766E;">Implemented</strong></td><td style="padding:8px 10px;">Recalculates Normal / Reduced / Hardship Deferred schedules with affordability caps.</td></tr>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Local Payment Simulator</td><td style="padding:8px 10px;"><strong style="color:#0F766E;">Implemented (Demo Only)</strong></td><td style="padding:8px 10px;">Simulates 48h PDN, debit outcomes, and SIM-UTR receipts without real money movement.</td></tr>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Official Platform API Access (Zomato, Swiggy, Uber, Ola, Rapido, Blinkit)</td><td style="padding:8px 10px;"><strong style="color:#B45309;">Future Integration</strong></td><td style="padding:8px 10px;">Awaiting official OAuth2/webhook partner credentials or RBI Account Aggregator access.</td></tr>
+            <tr style="border-bottom:1px solid #E2E8F0;"><td style="padding:8px 10px;">Live Bank Verification (Penny-Drop)</td><td style="padding:8px 10px;"><strong style="color:#B45309;">Future Integration</strong></td><td style="padding:8px 10px;">Currently uses encrypted storage + simulated NBFC officer verification.</td></tr>
+            <tr><td style="padding:8px 10px;">Real Payment Collection (PayU Live / NPCI UPI Autopay)</td><td style="padding:8px 10px;"><strong style="color:#B45309;">Future Integration</strong></td><td style="padding:8px 10px;">PayU Sandbox adapter ready; live bank deductions disabled in academic demo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>SmartRepay</strong> · Revenue-Based Credit Assessment &amp; Adaptive Repayment Platform</div>
+      <div>Role-Based Session Security · Academic &amp; Institutional Demonstration Build</div>
+    </div>
+  </footer>
+
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.authenticated) return;
+        const logo = document.getElementById('smartrepayLogoLink');
+        const wBtn = document.getElementById('primaryWorkerCta');
+        const hWBtn = document.getElementById('heroWorkerBtn');
+        const nBtn = document.getElementById('primaryNbfcCta');
+        const hNBtn = document.getElementById('heroNbfcBtn');
+        if (data.role === 'GIG_WORKER') {
+          logo.href = '/dashboard.html';
+          wBtn.href = '/dashboard.html';
+          wBtn.textContent = 'Go to Dashboard';
+          hWBtn.href = '/dashboard.html';
+          hWBtn.textContent = 'Open Worker Dashboard';
+        } else if (data.role === 'NBFC_OFFICER') {
+          logo.href = '/nbfc_dashboard.html';
+          nBtn.href = '/nbfc_dashboard.html';
+          nBtn.textContent = 'Open NBFC Dashboard';
+          hNBtn.href = '/nbfc_dashboard.html';
+          hNBtn.textContent = 'Open NBFC Operations';
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "input": {
+    "platform": "Zomato",
+    "platform_type": "food_delivery",
+    "years_on_platform": 2,
+    "daily_hours_worked": 5.9,
+    "orders_or_rides_per_day": 31,
+    "weekly_days_off": 1,
+    "vehicle_type": "Scooter",
+    "monthly_fuel_cost_inr": 2757,
+    "monthly_emi_burden_inr": 0,
+    "monthly_gross_income_inr": 27808,
+    "festive_peak_income_spike_pct": 30.3,
+    "platform_rating_out_of_5": 4.5,
+    "order_cancellation_rate_pct": 2.1
+  },
+  "actual_monthly_net_income_inr": 22755.0,
+  "predicted_monthly_net_income_inr": 23239.23
+}

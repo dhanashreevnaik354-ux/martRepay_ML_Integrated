@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRepay - Working Prototype Demo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for interactive charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0f2043',
+                        teal: '#00a896',
+                        darkTeal: '#028074',
+                        lightBg: '#f8fafc',
+                        cardBg: '#ffffff',
+                        alertAmber: '#d97706',
+                        alertRed: '#dc2626',
+                        alertGreen: '#16a34a'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .active-tab {
+            background-color: #00a896 !important;
+            color: #ffffff !important;
+        }
+        .speedometer-bg {
+            background: conic-gradient(from 180deg at 50% 100%, #dc2626 0deg 45deg, #f59e0b 45deg 110deg, #10b981 110deg 180deg);
+        }
+        input[type=range] {
+            accent-color: #00a896;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-navy text-white px-6 py-4 shadow-md flex flex-wrap justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-lg bg-teal flex items-center justify-center font-bold text-xl text-white shadow">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                    SmartRepay
+                    <span class="text-xs bg-teal/30 text-teal-300 border border-teal-400 px-2 py-0.5 rounded-full font-normal">v1.0 Phase-1 Demo</span>
+                </h1>
+                <p class="text-xs text-slate-300">Alternative Credit Scoring & Dynamic Repayment for Gig Workers</p>
+            </div>
+        </div>
+
+        <!-- Role Switcher -->
+        <div class="flex items-center space-x-2 bg-slate-900/60 p-1.5 rounded-xl border border-slate-700 mt-2 sm:mt-0">
+            <button id="btn-worker-view" onclick="switchView('worker')" class="active-tab px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                <i class="fa-solid fa-motorcycle"></i>
+                <span>Gig Worker Portal</span>
+            </button>
+            <button id="btn-nbfc-view" onclick="switchView('nbfc')" class="text-slate-300 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+                <i class="fa-solid fa-building-columns"></i>
+                <span>NBFC Admin Portal</span>
+            </button>
+        </div>
+
+        <div class="text-xs text-right hidden md:block text-slate-300">
+            <p class="font-semibold text-white">SmartRepay Platform</p>
+            <p class="text-teal-300">RBI Regulated LSP Console</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6">
+
+        <!-- ============================================================== -->
+        <!-- VIEW 1: GIG WORKER MOBILE / WEB APPLICATION                     -->
+        <!-- ============================================================== -->
+        <div id="worker-view" class="space-y-6">
+
+            <!-- Banner Alert -->
+            <div class="bg-gradient-to-r from-navy via-slate-800 to-navy text-white p-6 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-teal">
+                <div>
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-teal/20 text-teal-300 text-xs font-bold uppercase tracking-wider mb-2">Active Prototype Mode</span>
+                    <h2 class="text-2xl font-bold">Welcome, Ramesh Kumar! 👋</h2>
+                    <p class="text-slate-300 text-sm mt-1">Delivery Partner at <span class="text-red-400 font-semibold">Zomato</span> | Partner ID: <code class="bg-slate-900 px-2 py-0.5 rounded text-amber-300 font-mono">ZOM-BLR-84920</code></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="bg-emerald-500/20 text-emerald-300 text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        PAN & Aadhaar e-KYC Verified
+                    </span>
+                    <button onclick="resetWorkerDemo()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Column 1: Step 1 & 2 Ingestion & Alternative Scoring -->
+                <div class="space-y-6">
+
+                    <!-- Step 1: Telemetry & Statement Ingestion -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-navy flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-teal text-white flex items-center justify-center text-xs">1</span>
+                                Platform Verification
+                            </h3>
+                            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">3-Way Match Passed</span>
+                        </div>
+
+                        <div class="mt-4 space-y-3 text-xs">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Platform:</span>
+                                    <span class="font-semibold text-slate-800">Zomato Food Delivery</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Active Tenure:</span>
+                                    <span class="font-semibold text-slate-800">7 Months (90-Day Rule: <b class="text-emerald-600">PASSED</b>)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Completed Deliveries:</span>
+                                    <span class="font-semibold text-slate-800">1,142 orders</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Customer Rating:</span>
+                                    <span class="font-semibold text-amber-600">★ 4.85 / 5.0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Average Weekly Payout:</span>
+                                    <span class="font-semibold text-slate-800">₹4,250 / week</span>
+                                </div>
+                            </div>
+
+                            <!-- PDF Parser Simulator -->
+                            <div class="p-3.5 border-2 border-dashed border-teal/40 rounded-xl bg-teal/5 text-center">
+                                <i class="fa-regular fa-file-pdf text-teal text-2xl mb-1"></i>
+                                <p class="font-semibold text-navy text-xs">Weekly Statement: <code>Zomato_Oct_Payout.pdf</code></p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Parsed via <code>pdfplumber</code>: 0 Canva/Photoshop tags found.</p>
+                                <div class="mt-2 text-[10px] bg-emerald-100 text-emerald-800 font-medium py-1 px-2 rounded-md">
+                                    <i class="fa-solid fa-check-double mr-1"></i> Trip-to-Fare Math Reconciliation: 100% Match
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: The SmartRepay Trust Score -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-navy flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-teal text-white flex items-center justify-center text-xs">2</span>
+                                AI Trust Score (No CIBIL)
+                            </h3>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">XGBoost + SHAP</span>
+                        </div>
+
+                        <!-- Gauge Visual -->
+                        <div class="mt-4 text-center">
+                            <div class="relative w-40 h-20 mx-auto overflow-hidden">
+                                <div class="speedometer-bg w-40 h-40 rounded-full"></div>
+                                <div class="absolute inset-x-4 bottom-0 top-4 bg-white rounded-t-full flex items-end justify-center pb-1">
+                                    <span id="score-display" class="text-3xl font-extrabold text-navy">740</span>
+                                </div>
+                            </div>
+                            <p class="text-xs font-bold text-emerald-600 uppercase tracking-wide mt-1">Excellent Trust Tier (Low Default Risk: 3.2%)</p>
+                            <p class="text-[11px] text-slate-500">Benchmark Scale: 300 to 900</p>
+                        </div>
+
+                        <!-- Explainable AI (SHAP Breakdown) -->
+                        <div class="mt-4 space-y-1.5 text-xs">
+                            <p class="font-semibold text-slate-700 text-[11px]">Explainable AI Factors (Why this score?):</p>
+                            <div class="flex justify-between items-center p-1.5 bg-emerald-50 rounded text-emerald-900 text-[11px]">
+                                <span><i class="fa-solid fa-plus text-emerald-600 mr-1"></i> Consistent 6-day active weeks</span>
+                                <span class="font-bold">+45 pts</span>
+                            </div>
+                            <div class="flex justify-between items-center p-1.5 bg-emerald-50 rounded text-emerald-900 text-[11px]">
+                                <span><i class="fa-solid fa-plus text-emerald-600 mr-1"></i> 4.85 Customer Feedback Rating</span>
+                                <span class="font-bold">+35 pts</span>
+                            </div>
+                            <div class="flex justify-between items-center p-1.5 bg-emerald-50 rounded text-emerald-900 text-[11px]">
+                                <span><i class="fa-solid fa-plus text-emerald-600 mr-1"></i> 7 Months continuous tenure</span>
+                                <span class="font-bold">+30 pts</span>
+                            </div>
+                            <div class="flex justify-between items-center p-1.5 bg-amber-50 rounded text-amber-900 text-[11px]">
+                                <span><i class="fa-solid fa-minus text-amber-600 mr-1"></i> Weekend surge dependence</span>
+                                <span class="font-bold">-15 pts</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Column 2 & 3: Loan Status & Dynamic Repayment Simulator -->
+                <div class="lg:col-span-2 space-y-6">
+
+                    <!-- Active Loan Card -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <div class="flex flex-wrap justify-between items-center pb-4 border-b border-slate-100 gap-2">
+                            <div>
+                                <h3 class="text-lg font-bold text-navy">Approved Micro-Loan (Tier 1: Emergency Bike Servicing)</h3>
+                                <p class="text-xs text-slate-500">Funded by: <b class="text-navy">SmartRepay Demo Finance</b> | Loan ID: <span class="font-mono">LN-2026-881</span></p>
+                            </div>
+                            <span class="bg-teal text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                Active & Disbursed
+                            </span>
+                        </div>
+
+                        <!-- Loan Progress Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-center">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-500 block">Sanctioned</span>
+                                <span class="text-lg font-extrabold text-navy">₹5,000</span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-500 block">Repaid So Far</span>
+                                <span id="repaid-amount-card" class="text-lg font-extrabold text-teal">₹1,850</span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-500 block">Remaining Balance</span>
+                                <span id="remaining-amount-card" class="text-lg font-extrabold text-slate-700">₹3,150</span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-500 block">Mandate Ceiling</span>
+                                <span class="text-lg font-extrabold text-indigo-600">₹900/wk</span>
+                            </div>
+                        </div>
+
+                        <!-- Visual Progress Bar -->
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs text-slate-600 font-semibold mb-1">
+                                <span>Repayment Progress</span>
+                                <span id="progress-percent-label">37%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                <div id="loan-progress-bar" class="bg-teal h-3 rounded-full transition-all duration-500" style="width: 37%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THE CORE DEMO FEATURE: DYNAMIC REPAYMENT SIMULATOR -->
+                    <div class="bg-gradient-to-br from-white to-slate-50 rounded-2xl p-6 shadow-sm border-2 border-teal/40">
+                        <div class="flex flex-wrap justify-between items-center pb-3 border-b border-slate-200 gap-2">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal/10 text-teal font-bold text-xs">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    Key MCA Innovation
+                                </div>
+                                <h3 class="text-lg font-bold text-navy mt-1">Interactive Dynamic Repayment Simulator</h3>
+                                <p class="text-xs text-slate-500">Drag the slider below to simulate weekly earning fluctuations and observe how SmartRepay adapts!</p>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-200 px-3 py-1 rounded-lg font-mono">
+                                Rule: Bounded 15%
+                            </span>
+                        </div>
+
+                        <!-- Interactive Controls -->
+                        <div class="mt-5 space-y-4">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <label for="income-slider" class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                        Simulate This Week's Zomato Payout:
+                                    </label>
+                                    <span id="slider-earning-val" class="text-xl font-extrabold text-navy font-mono">₹4,200</span>
+                                </div>
+
+                                <input id="income-slider" type="range" min="600" max="7500" step="100" value="4200" oninput="runSimulation()" class="w-full h-2.5 bg-slate-200 rounded-lg cursor-pointer">
+
+                                <!-- Quick Presets for Demo -->
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <span class="text-xs text-slate-500 self-center">Try Demo Scenarios:</span>
+                                    <button onclick="setSlider(4200)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-md transition">
+                                        🌤️ Normal Week (₹4,200)
+                                    </button>
+                                    <button onclick="setSlider(6500)" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-md transition">
+                                        🎉 Diwali / High Surge (₹6,500)
+                                    </button>
+                                    <button onclick="setSlider(900)" class="text-xs bg-red-50 hover:bg-red-100 text-red-800 font-semibold px-2.5 py-1 rounded-md transition border border-red-200">
+                                        🌧️ Severe Flood / Illness Shock (₹900)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Live Calculation Result Card -->
+                            <div id="sim-result-box" class="p-5 rounded-2xl border transition-all duration-300 bg-white">
+                                <!-- Dynamic content rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Comparison Table (Traditional Bank vs SmartRepay) -->
+                        <div class="mt-5 overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-100 text-slate-600 uppercase font-semibold">
+                                    <tr>
+                                        <th class="p-2.5 rounded-l-lg">Feature</th>
+                                        <th class="p-2.5 text-red-600">Traditional Bank / Normal Loan App</th>
+                                        <th class="p-2.5 text-teal font-bold rounded-r-lg">SmartRepay (Your System)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-700">
+                                    <tr>
+                                        <td class="p-2.5 font-semibold">Weekly Deduction</td>
+                                        <td class="p-2.5">Rigid fixed amount (e.g., ₹750 strictly)</td>
+                                        <td class="p-2.5 font-bold text-teal">Dynamic 15% (Scales with cash flow)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-semibold">Earning Crash (&lt; ₹1,500)</td>
+                                        <td class="p-2.5 text-red-600 font-semibold">Transaction Bounces! ₹500 fee + penalty</td>
+                                        <td class="p-2.5 text-emerald-600 font-bold">Auto Shock-Buffer: Auto-reduces to token ₹90</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-semibold">Bounce Charges</td>
+                                        <td class="p-2.5 text-red-600 font-semibold">Heavy (₹500 bank + ₹400 app)</td>
+                                        <td class="p-2.5 text-emerald-600 font-bold">₹0 (Zero Penalties Guaranteed)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-semibold">Loan Extension</td>
+                                        <td class="p-2.5 text-red-600 font-semibold">Defaulter flag + legal threats</td>
+                                        <td class="p-2.5 text-emerald-600 font-bold">Automated 1-week graceful extension</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 2: NBFC LENDER / CREDIT UNDERWRITER PORTAL                 -->
+        <!-- ============================================================== -->
+        <div id="nbfc-view" class="hidden space-y-6">
+
+            <!-- NBFC Header -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-1">
+                        Enterprise SaaS Underwriting Console
+                    </span>
+                    <h2 class="text-2xl font-bold text-navy">SmartRepay Demo Finance - Portfolio Risk Surveillance</h2>
+                    <p class="text-xs text-slate-500">Connected to SmartRepay B2B Underwriting Engine | 15M+ Unbanked Segment</p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-slate-500">Underwriter: <b class="text-navy">Pooja Verma (Risk Officer)</b></span>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-1 rounded-md">Live Sandbox</span>
+                </div>
+            </div>
+
+            <!-- Portfolio Metrics -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-medium">Total Capital Disbursed</span>
+                    <p class="text-2xl font-extrabold text-navy mt-1">₹48.5 Lakhs</p>
+                    <span class="text-[11px] text-emerald-600 font-semibold">↑ 1,280 Gig Micro-loans</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-medium">Collection Recovery Rate</span>
+                    <p class="text-2xl font-extrabold text-teal mt-1">98.4%</p>
+                    <span class="text-[11px] text-emerald-600 font-semibold">vs 91.2% in rigid EMI models</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-medium">Defaults Prevented by Buffer</span>
+                    <p class="text-2xl font-extrabold text-amber-600 mt-1">312 Cases</p>
+                    <span class="text-[11px] text-slate-500">Shock-buffer auto-cushioned</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-xs text-slate-500 font-medium">Capital at Risk (CaR)</span>
+                    <p class="text-2xl font-extrabold text-slate-700 mt-1">1.6%</p>
+                    <span class="text-[11px] text-emerald-600 font-semibold">Well within RBI 4% benchmark</span>
+                </div>
+            </div>
+
+            <!-- Incoming Loan Applications Queue -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold text-navy">Live Applicant Underwriting Queue</h3>
+                        <p class="text-xs text-slate-500">Unbanked gig workers processed via SmartRepay Alternative Scoring Engine</p>
+                    </div>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-mono">3 Pending Applications</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Applicant Name</th>
+                                <th class="p-3">Gig Platform & ID</th>
+                                <th class="p-3">CIBIL Score</th>
+                                <th class="p-3">SmartRepay Trust Score</th>
+                                <th class="p-3">Requested Loan</th>
+                                <th class="p-3">Explainable Risk Factors</th>
+                                <th class="p-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicant-table-body" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Double-Entry Audit Ledger View -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-base font-bold text-navy">Immutable Double-Entry Accounting Ledger (PostgreSQL Simulation)</h3>
+                        <p class="text-xs text-slate-500">RBI Digital Lending Guidelines (2022) Compliant Balanced Ledger</p>
+                    </div>
+                    <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-300 font-mono px-2 py-0.5 rounded">
+                        Ledger Status: BALANCED
+                    </span>
+                </div>
+
+                <div class="mt-4 font-mono text-[11px] bg-slate-900 text-slate-200 p-4 rounded-xl overflow-x-auto space-y-1.5">
+                    <div class="text-slate-400 border-b border-slate-800 pb-1">TIMESTAMP | TRANSACTION_ID | DEBIT_ACCOUNT | CREDIT_ACCOUNT | AMOUNT | MEMO</div>
+                    <div>2026-10-14 06:01:02 | TXN-9021 | Bank_Operating_A/C | Loan_Disbursement_Clearing | ₹5,000.00 | Micro-loan Disbursed to Ramesh Kumar (ZOM-BLR-84920)</div>
+                    <div>2026-10-21 06:01:00 | TXN-9140 | Cash_Escrow_Collection | Principal_Receivable_Ramesh |   ₹630.00 | Wk 1 Dynamic 15% AutoPay Deducted</div>
+                    <div>2026-10-28 06:01:00 | TXN-9285 | Cash_Escrow_Collection | Principal_Receivable_Ramesh |   ₹630.00 | Wk 2 Dynamic 15% AutoPay Deducted</div>
+                    <div>2026-11-04 06:01:00 | TXN-9412 | Cash_Escrow_Collection | Principal_Receivable_Ramesh |   ₹590.00 | Wk 3 Dynamic 15% AutoPay Deducted</div>
+                    <div class="text-teal-400">2026-11-11 06:01:00 | TXN-9502 | Buffer_Suspended_Reserve | Unearned_Interest_Clearing |    ₹90.00 | Wk 4 Shock-Buffer Active (Rain Shock)</div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 mt-12">
+        <p><b>SmartRepay Phase-1 Working Demo</b> | Developed by Dhanashree Naik (USN: 1DT25MC014) | Guided by Mrs. Vandana Bhat | Dept. of MCA, DSATM</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // State
+        let currentEarning = 4200;
+        const totalLoan = 5000;
+        let repaidAmount = 1850;
+
+        const applicants = [
+            {
+                id: 'app-1',
+                name: 'Ramesh Kumar',
+                platform: 'Zomato (ZOM-BLR-84920)',
+                cibil: '0 (New to Credit)',
+                score: 740,
+                amount: '₹5,000',
+                status: 'Approved',
+                factors: '98% order completion, 7 mo active, 4.85 rating',
+                approved: true
+            },
+            {
+                id: 'app-2',
+                name: 'Priya Sharma',
+                platform: 'Swiggy (SW-104928)',
+                cibil: '0 (New to Credit)',
+                score: 715,
+                amount: '₹8,000',
+                factors: 'Weekend surge specialist, 4.9 rating, 5 mo active',
+                approved: false
+            },
+            {
+                id: 'app-3',
+                name: 'Suresh Gowda',
+                platform: 'Uber Auto (UB-66291)',
+                cibil: '0 (New to Credit)',
+                score: 685,
+                amount: '₹12,000',
+                factors: 'Daily steady commuter trips, 8 mo active tenure',
+                approved: false
+            }
+        ];
+
+        function switchView(view) {
+            const workerView = document.getElementById('worker-view');
+            const nbfcView = document.getElementById('nbfc-view');
+            const btnWorker = document.getElementById('btn-worker-view');
+            const btnNbfc = document.getElementById('btn-nbfc-view');
+
+            if (view === 'worker') {
+                workerView.classList.remove('hidden');
+                nbfcView.classList.add('hidden');
+                btnWorker.classList.add('active-tab');
+                btnWorker.classList.remove('text-slate-300');
+                btnNbfc.classList.remove('active-tab');
+                btnNbfc.classList.add('text-slate-300');
+            } else {
+                workerView.classList.add('hidden');
+                nbfcView.classList.remove('hidden');
+                btnNbfc.classList.add('active-tab');
+                btnNbfc.classList.remove('text-slate-300');
+                btnWorker.classList.remove('active-tab');
+                btnWorker.classList.add('text-slate-300');
+                renderApplicantTable();
+            }
+        }
+
+        function setSlider(val) {
+            document.getElementById('income-slider').value = val;
+            runSimulation();
+        }
+
+        function runSimulation() {
+            const earning = parseInt(document.getElementById('income-slider').value);
+            document.getElementById('slider-earning-val').innerText = '₹' + earning.toLocaleString('en-IN');
+            
+            const resultBox = document.getElementById('sim-result-box');
+            const survivalThreshold = 1500;
+
+            let deduction = 0;
+            let isShock = false;
+            let statusBadge = '';
+            let explanation = '';
+
+            if (earning < survivalThreshold) {
+                // Shock-Buffer Triggered!
+                isShock = true;
+                deduction = Math.round(earning * 0.10); // Token 10%
+                resultBox.className = "p-5 rounded-2xl border-2 border-amber-400 bg-amber-50/70 transition-all duration-300";
+                
+                resultBox.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200 text-amber-900 font-extrabold text-xs">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                AI VOLATILITY SHOCK-BUFFER ACTIVATED!
+                            </span>
+                            <h4 class="text-xl font-black text-navy mt-2">Deduction Throttled to ₹${deduction}</h4>
+                            <p class="text-xs text-amber-900 mt-1">
+                                Earning (₹${earning}) is below the ₹1,500 subsistence threshold (Heavy Rain / Health Shock).
+                            </p>
+                        </div>
+                        <div class="text-right sm:border-l sm:border-amber-300 sm:pl-4">
+                            <span class="text-xs text-slate-500 block">Bounce Fee</span>
+                            <span class="text-xl font-extrabold text-emerald-600">₹0.00 (WAIVED)</span>
+                            <span class="text-[11px] text-amber-800 font-medium block mt-0.5">+1 Week Tenure Extension</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-amber-200/80 text-xs text-amber-950 flex items-center justify-between">
+                        <span><b>Worker Protected:</b> ₹${earning - deduction} remains in Ramesh's bank account for groceries & medicine.</span>
+                        <span class="font-bold text-amber-800">Zero CIBIL Damage</span>
+                    </div>
+                `;
+            } else if (earning > 5500) {
+                // Surge Week
+                deduction = Math.round(earning * 0.16);
+                resultBox.className = "p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 transition-all duration-300";
+                
+                resultBox.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-200 text-emerald-900 font-extrabold text-xs">
+                                <i class="fa-solid fa-bolt"></i>
+                                SURGE PAY ACCELERATOR ACTIVE
+                            </span>
+                            <h4 class="text-xl font-black text-navy mt-2">Deduction: ₹${deduction} (16% Surge Rate)</h4>
+                            <p class="text-xs text-emerald-900 mt-1">
+                                High festive income! Clears loan principal faster, reducing total overall interest.
+                            </p>
+                        </div>
+                        <div class="text-right sm:border-l sm:border-emerald-300 sm:pl-4">
+                            <span class="text-xs text-slate-500 block">Take-Home Cash</span>
+                            <span class="text-xl font-extrabold text-navy">₹${(earning - deduction).toLocaleString('en-IN')}</span>
+                            <span class="text-[11px] text-emerald-700 font-semibold block mt-0.5">Trust Score: +5 Bonus pts</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Normal Week
+                deduction = Math.round(earning * 0.15);
+                resultBox.className = "p-5 rounded-2xl border border-slate-200 bg-white transition-all duration-300";
+                
+                resultBox.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
+                                <i class="fa-solid fa-check"></i>
+                                NORMAL STEADY HARMONIC CYCLE
+                            </span>
+                            <h4 class="text-xl font-black text-navy mt-2">Deduction: ₹${deduction} (15% Baseline)</h4>
+                            <p class="text-xs text-slate-600 mt-1">
+                                Standard weekly auto-debit via NPCI UPI AutoPay simulated variable mandate.
+                            </p>
+                        </div>
+                        <div class="text-right sm:border-l sm:border-slate-200 sm:pl-4">
+                            <span class="text-xs text-slate-500 block">Take-Home Earnings</span>
+                            <span class="text-xl font-extrabold text-navy">₹${(earning - deduction).toLocaleString('en-IN')}</span>
+                            <span class="text-[11px] text-slate-500 block mt-0.5">Smooth balance reduction</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderApplicantTable() {
+            const tbody = document.getElementById('applicant-table-body');
+            tbody.innerHTML = '';
+
+            applicants.forEach((app, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-navy flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-600 text-xs">
+                            ${app.name.charAt(0)}
+                        </div>
+                        ${app.name}
+                    </td>
+                    <td class="p-3 font-mono text-[11px]">${app.platform}</td>
+                    <td class="p-3 text-slate-500 font-medium">${app.cibil}</td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-1 rounded-md font-bold text-xs ${app.score >= 700 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${app.score} / 900
+                        </span>
+                    </td>
+                    <td class="p-3 font-extrabold text-navy">${app.amount}</td>
+                    <td class="p-3 text-slate-500 text-[11px]">${app.factors}</td>
+                    <td class="p-3 text-right">
+                        ${app.approved ? 
+                            '<span class="text-emerald-700 bg-emerald-50 border border-emerald-300 font-bold px-3 py-1 rounded-lg text-xs inline-block"><i class="fa-solid fa-check mr-1"></i> Disbursed</span>' : 
+                            `<button onclick="approveApplicant(${idx})" class="bg-teal hover:bg-darkTeal text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">
+                                Approve Loan
+                            </button>`
+                        }
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function approveApplicant(index) {
+            applicants[index].approved = true;
+            renderApplicantTable();
+            alert(`✅ Loan of ${applicants[index].amount} successfully approved for ${applicants[index].name} under SmartRepay Demo Finance micro-lending facility!`);
+        }
+
+        function resetWorkerDemo() {
+            document.getElementById('income-slider').value = 4200;
+            runSimulation();
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('view') === 'nbfc') {
+                switchView('nbfc');
+            } else {
+                runSimulation();
+            }
+        };
+    </script>
+</body>
+</html>

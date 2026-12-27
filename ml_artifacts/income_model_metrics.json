@@ -1,0 +1,100 @@
+{
+  "model_version": "smartrepay-income-rf-2026.1",
+  "model_type": "RandomForestRegressor",
+  "target": "monthly_net_income_inr",
+  "features": [
+    "platform",
+    "platform_type",
+    "years_on_platform",
+    "daily_hours_worked",
+    "orders_or_rides_per_day",
+    "weekly_days_off",
+    "vehicle_type",
+    "monthly_fuel_cost_inr",
+    "monthly_emi_burden_inr",
+    "monthly_gross_income_inr",
+    "festive_peak_income_spike_pct",
+    "platform_rating_out_of_5",
+    "order_cancellation_rate_pct"
+  ],
+  "categorical_features": [
+    "platform",
+    "platform_type",
+    "vehicle_type"
+  ],
+  "numeric_features": [
+    "years_on_platform",
+    "daily_hours_worked",
+    "orders_or_rides_per_day",
+    "weekly_days_off",
+    "monthly_fuel_cost_inr",
+    "monthly_emi_burden_inr",
+    "monthly_gross_income_inr",
+    "festive_peak_income_spike_pct",
+    "platform_rating_out_of_5",
+    "order_cancellation_rate_pct"
+  ],
+  "dataset_file": "india_gig_economy_platform_workers_v2.csv",
+  "dataset_rows_used": 50000,
+  "training_rows": 39006,
+  "validation_rows": 10994,
+  "training_survey_years": [
+    2023,
+    2024,
+    2025
+  ],
+  "validation_survey_year": 2026,
+  "metrics": {
+    "mae_inr": 215.24,
+    "rmse_inr": 346.75,
+    "r2": 0.99837
+  },
+  "top_features_by_model_importance": [
+    {
+      "feature": "monthly_gross_income_inr",
+      "importance": 0.91683
+    },
+    {
+      "feature": "monthly_emi_burden_inr",
+      "importance": 0.02931
+    },
+    {
+      "feature": "monthly_fuel_cost_inr",
+      "importance": 0.02345
+    },
+    {
+      "feature": "platform",
+      "importance": 0.02186
+    },
+    {
+      "feature": "vehicle_type",
+      "importance": 0.00822
+    },
+    {
+      "feature": "festive_peak_income_spike_pct",
+      "importance": 9e-05
+    },
+    {
+      "feature": "daily_hours_worked",
+      "importance": 7e-05
+    },
+    {
+      "feature": "order_cancellation_rate_pct",
+      "importance": 5e-05
+    }
+  ],
+  "baseline_gross_minus_fuel_minus_emi": {
+    "mae_inr": 1119.63,
+    "rmse_inr": 1313.02,
+    "r2": 0.97667
+  },
+  "trained_at_utc": "2026-11-30T18:36:32.384008+00:00",
+  "scikit_learn_version": "1.8.0",
+  "limitations": [
+    "This is monthly net-income regression, not loan-default prediction.",
+    "The source file is a Kaggle dataset, not verified live platform data.",
+    "The dataset is a cross-sectional worker dataset, not a sequence of actual payout transactions.",
+    "Validation metrics apply to the 2026 dataset holdout and must not be interpreted as guaranteed real-world accuracy.",
+    "A prediction does not authenticate an uploaded earnings statement or confirm the next payout date."
+  ]
+}

@@ -1,0 +1,57 @@
+SMARTREPAY CONSOLIDATED UPDATE — APPLY PATCH
+===========================================
+
+IMPORTANT: Stop the running SmartRepay server first (Ctrl+C in its Command Prompt).
+
+1. Back up your whole current project folder before extracting this update.
+2. Extract the contents of this ZIP directly into:
+   D:\SmartRepay_ML_Integrated\SmartRepay_ML_Integrated
+   Allow Windows to replace matching CODE files.
+3. This ZIP intentionally does NOT contain smartrepay.db or .venv.
+   Keep your existing database, worker accounts, loan records and virtual environment.
+4. Your current .venv already has:
+   pandas 2.3.3, numpy 2.3.5, scikit-learn 1.8.0, joblib 1.5.3.
+   Install the PDF reader needed for PDF text extraction:
+      python -m pip install pypdf==5.9.0
+5. From the project folder, with (.venv) active, run:
+      python server.py
+6. Open:
+      http://localhost:8000/index.html
+
+NBFC OFFICER ACCOUNT PROVISIONING
+---------------------------------
+Institution: SmartRepay Demo Finance (fictional classroom tenant)
+Use `python provision_nbfc_officer.py --email <officer-email> --name "<Name>"`
+to create or rotate officer passwords interactively without storing plaintext
+credentials in files.
+
+WORKER ACCOUNT ACCESS
+---------------------
+Workers register via the portal with their own password and complete platform
+verification using matching synthetic Partner ID/PAN pairs from
+DEMO_COMPANY_RECORDS.txt (fabricated demo data).
+
+WHAT THE PATCH ADDS / CONSOLIDATES
+----------------------------------
+- Aubergine, jade and warm-ivory SmartRepay visual system.
+- Five demo platform options: Zomato, Swiggy, Uber, Rapido and Blinkit.
+- Consent-aware local demo platform verification and four-month activity check.
+- PDF/CSV earnings statement upload, parsing, duplicate-file detection and payout ledger.
+- Reconciliation against synthetic platform payout records, with MATCHED_DEMO_SOURCE,
+  MANUAL_REVIEW and MISMATCH outcomes.
+- Random Forest monthly net-income estimation and saved assessment history.
+- Professional NBFC portfolio dashboard and detailed applicant review.
+- Worker offer acceptance, simulated mandate authorization, simulated disbursement,
+  income-linked simulated collection and a zero-payout cycle that collects ₹0.
+- Consent audit records for the demo data-processing actions.
+
+HONEST DEMONSTRATION LIMITS
+--------------------------
+All platform connector records are synthetic. There is no live Zomato, Swiggy, Uber,
+Rapido or Blinkit API and no actual company partnership. Matching a document to the
+local synthetic connector is labelled MATCHED_DEMO_SOURCE; it is not proof of a real
+platform-issued document. The ML model predicts monthly net income; it is not a
+loan-default model, document-authenticity model or guaranteed payday predictor.
+Loan acceptance, mandate registration, disbursement and repayments are simulated.
+No real funds move and no bank account is debited. Never enter bank passwords, UPI
+PINs or OTPs into this prototype.

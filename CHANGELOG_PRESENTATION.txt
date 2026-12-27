@@ -1,0 +1,34 @@
+SMARTREPAY CONSOLIDATED PRESENTATION BUILD
+==========================================
+
+1. Worker and lender identity
+- Five platform options: Zomato, Swiggy, Uber, Rapido, Blinkit.
+- Single fictional lender: SmartRepay Demo Finance.
+- Consent prompts and audit records for local demo verification and statement processing.
+- Existing login pages retained; server-side schema migration is additive.
+
+2. Earnings intelligence
+- Individual payout records are retained over time; a new statement does not replace older payouts.
+- CSV and text-based PDF extraction (pypdf).
+- Gross, deductions and net arithmetic validation.
+- Duplicate file hash detection and duplicate payout reference protection.
+- Reconciliation with synthetic local platform records.
+- Expected payout date estimated from intervals between verified demo payouts, when sufficient history exists.
+
+3. ML
+- Random Forest Regression estimates monthly net income.
+- Model artifact and validation metrics are bundled.
+- Assessment is saved to SQLite and surfaced to the NBFC profile.
+- This is not default prediction and does not independently verify salary documents.
+
+4. NBFC and repayment workflow
+- Portfolio metrics and searchable application review.
+- Applicant profile includes identity, platform, activity, earnings documents, payout ledger,
+  income estimate, application and repayment details.
+- NBFC decision, worker offer acceptance, demo mandate, demo disbursement.
+- Matched demo payout can create a capped simulated income-linked collection.
+- A no-payout cycle creates a ₹0 record and leaves the balance outstanding.
+
+5. Data safety
+- The patch excludes the live SQLite database and the virtual environment.
+- Existing accounts and loan records are retained by additive migrations.

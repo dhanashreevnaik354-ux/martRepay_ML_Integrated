@@ -1,0 +1,3440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBFC Lending Portal | SmartRepay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy-950: #0F172A;
+      --navy-900: #0F766E;
+      --navy-800: #0D9488;
+      --navy-700: #115E59;
+      --teal-700: #0F766E;
+      --teal-600: #0D9488;
+      --teal-50: #F0FDFA;
+      --bg-canvas: #F7F9FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #E5E7EB;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --success-text: #15803D;
+      --success-bg: #DCFCE7;
+      --warning-text: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger-text: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --info-text: #1D4ED8;
+      --info-bg: #DBEAFE;
+      --sidebar-w: 260px;
+      --topbar-h: 64px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 50;
+      border-right: 1px solid var(--border);
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--teal-700);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-text-wrap { display: flex; flex-direction: column; }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-primary); }
+    .brand-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.02em; }
+
+    .sidebar-close-btn {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 10px 12px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--teal-50);
+      color: var(--teal-700);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--teal-700);
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .nav-badge {
+      background: var(--teal-700);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .nav-badge.warn { background: #D97706; }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-item.logout-btn { color: var(--danger-text); }
+    .nav-item.logout-btn:hover { background: var(--danger-bg); color: var(--danger-text); }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 21, 41, 0.55);
+      z-index: 45;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .page-heading-group { min-width: 0; }
+    .page-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .sse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .sse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94A3B8;
+    }
+    .sse-dot.live { background: #16A34A; }
+    .sse-dot.reconnecting { background: #D97706; }
+
+    .bell-wrap { position: relative; }
+
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+    .bell-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger-text);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+    }
+    .bell-count.visible { display: flex; }
+
+    .notif-dropdown {
+      position: absolute;
+      top: 46px;
+      right: 0;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: none;
+      z-index: 60;
+      overflow: hidden;
+    }
+    .notif-dropdown.open { display: block; }
+
+    .notif-dd-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .notif-dd-list { max-height: 300px; overflow-y: auto; }
+    .notif-dd-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .notif-dd-item:hover { background: var(--bg-subtle); }
+    .notif-dd-item.unread { background: #F0FDFA; }
+
+    .officer-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 10px 5px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+    .officer-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--teal-700);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .officer-meta { display: flex; flex-direction: column; line-height: 1.2; }
+    .officer-name { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .officer-inst { font-size: 11px; color: var(--text-muted); }
+
+    /* Content Container */
+    .content-wrap {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .banner-stack {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 98;
+      width: min(520px, calc(100vw - 32px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .alert-banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+    .alert-banner.info { background: var(--info-bg); color: var(--info-text); border-color: #BFDBFE; }
+    .alert-banner.success { background: var(--success-bg); color: var(--success-text); border-color: #BBF7D0; }
+    .alert-banner.error { background: var(--danger-bg); color: var(--danger-text); border-color: #FECACA; }
+    .alert-banner.warning { background: var(--warning-bg); color: var(--warning-text); border-color: #FDE68A; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid-1-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-body { padding: 20px; }
+
+    /* Filters & Controls */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .input, .select {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(11, 31, 58, 0.08);
+    }
+
+    .input-search { min-width: 240px; flex: 1; max-width: 340px; }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-primary { background: var(--teal-700); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--teal-600); }
+    .btn-teal { background: var(--teal-700); color: #FFFFFF; }
+    .btn-teal:hover { background: var(--teal-600); }
+    .btn-outline { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .btn-success { background: var(--success-text); color: #FFFFFF; }
+    .btn-danger { background: var(--danger-text); color: #FFFFFF; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: #FAFCFF; }
+
+    .app-link {
+      color: var(--teal-700);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .app-link:hover { color: var(--teal-700); text-decoration: underline; }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success-text); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); }
+    .badge-neutral { background: #E2E8F0; color: #334155; }
+    .badge-teal { background: var(--teal-50); color: var(--teal-700); border: 1px solid #99F6E4; }
+    .badge-sim { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+    .badge-verified { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    .readiness-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .readiness-grid { grid-template-columns: 1fr; } }
+    .readiness-item {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    /* Settings Sub-nav */
+    .settings-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .settings-tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .settings-tab-btn.active {
+      background: var(--navy-900);
+      color: #FFFFFF;
+      border-color: var(--navy-900);
+    }
+
+    .settings-pane { display: none; }
+    .settings-pane.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .field-hint { font-size: 11.5px; color: var(--text-muted); }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kv-box {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+    .kv-k { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .kv-v { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-top: 4px; word-break: break-word; }
+
+    .chart-box { position: relative; height: 280px; width: 100%; }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .disclaimer-bar {
+      margin-top: 8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close-btn { display: inline-flex; }
+      .main-area { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-1-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .content-wrap { padding: 14px; }
+      .topbar { padding: 0 14px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid, .kv-list { grid-template-columns: 1fr; }
+      .officer-meta { display: none; }
+      .sse-pill .sse-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="NBFC Portal Navigation">
+      <div class="sidebar-brand">
+        <a href="/nbfc_dashboard.html" class="brand-mark" onclick="event.preventDefault(); showSection('dashboard');">
+          <div class="brand-icon">SR</div>
+          <div class="brand-text-wrap">
+            <span class="brand-title">SmartRepay NBFC</span>
+            <span class="brand-sub" id="sidebarInstName">Lending Portal</span>
+          </div>
+        </a>
+        <button id="sidebarCloseBtn" class="sidebar-close-btn" type="button" aria-label="Close navigation">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Portfolio &amp; Underwriting</div>
+        <button class="nav-item active" data-section="dashboard" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-section="applications" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Loan Applications</span>
+          </span>
+          <span class="nav-badge" id="badgeApps">0</span>
+        </button>
+
+        <button class="nav-item" data-section="workers" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Worker Directory</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-section="documents" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Document Verification</span>
+          </span>
+          <span class="nav-badge warn" id="badgePendingDocs">0</span>
+        </button>
+
+        <button class="nav-item" data-section="income" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Income Assessments</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-section="earnings" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Earnings Monitoring</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-section="repayment" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>Adaptive Repayment Management</span>
+          </span>
+          <span class="nav-badge warn" id="badgeHardship">0</span>
+        </button>
+
+        <div class="nav-group-label">Monitoring &amp; System</div>
+        <button class="nav-item" data-section="connections" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Platform Connections</span>
+          </span>
+          <span class="nav-badge" id="badgeConnCount">0</span>
+        </button>
+
+        <button class="nav-item" data-section="notifications" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Notifications</span>
+          </span>
+          <span class="nav-badge warn" id="badgeUnreadNotifs">0</span>
+        </button>
+
+        <button class="nav-item" data-section="analytics" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Reports and Analytics</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-section="settings" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="nav-item logout-btn" type="button">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="page-heading-group">
+            <h1 class="page-title" id="topbarTitle">Dashboard</h1>
+            <div class="page-subtitle" id="topbarSubtitle">Portfolio overview, underwriting queue &amp; live notifications</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="sse-pill" title="Live SSE notification stream status">
+            <span id="sseDot" class="sse-dot"></span>
+            <span class="sse-text" id="sseLabel">Connecting stream...</span>
+          </div>
+
+          <div class="bell-wrap">
+            <button id="bellBtn" class="icon-btn" type="button" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="bellCount" class="bell-count">0</span>
+            </button>
+            <div id="notifDropdown" class="notif-dropdown">
+              <div class="notif-dd-head">
+                <span>Recent Alerts</span>
+                <button id="ddMarkAllReadBtn" class="btn btn-outline btn-sm" type="button">Mark all read</button>
+              </div>
+              <div id="notifDropdownList" class="notif-dd-list">
+                <div class="empty-state">No notifications yet.</div>
+              </div>
+              <div style="padding: 8px 14px; border-top: 1px solid var(--border); text-align: right;">
+                <button id="ddViewAllNotifsBtn" class="btn btn-primary btn-sm" type="button">Open Notification Centre</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="officer-chip">
+            <div class="officer-avatar" id="officerInitials">NO</div>
+            <div class="officer-meta">
+              <span class="officer-name" id="officerName">NBFC Officer</span>
+              <span class="officer-inst" id="officerInst">SmartRepay Finance</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="bannerStack" class="banner-stack"></div>
+
+        <!-- 1. DASHBOARD -->
+        <section id="sec-dashboard" class="section-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Applications</div>
+              <div class="kpi-value" id="kpiTotalApps">0</div>
+              <div class="kpi-note" id="kpiAppSplit">Pending: 0 · Approved: 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Requested Volume</div>
+              <div class="kpi-value" id="kpiTotalRequested">₹0</div>
+              <div class="kpi-note">Cumulative loan demand</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Outstanding Principal</div>
+              <div class="kpi-value" id="kpiOutstanding">₹0</div>
+              <div class="kpi-note" id="kpiMandatesNote">Active mandates: 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Document Reviews</div>
+              <div class="kpi-value" id="kpiPendingDocs">0</div>
+              <div class="kpi-note" id="kpiUnreadNotifsNote">Unread alerts: 0</div>
+            </div>
+          </div>
+
+          <div class="grid-1-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Loan Applications</h2>
+                  <div class="card-subtitle">Click any Application ID to open the 7-tab underwriting dossier</div>
+                </div>
+                <button class="btn btn-outline btn-sm" type="button" onclick="showSection('applications')">View All</button>
+              </div>
+              <div class="table-wrap">
+                <table style="min-width: 560px;">
+                  <thead>
+                    <tr>
+                      <th>App ID</th>
+                      <th>Applicant &amp; Platform</th>
+                      <th>Requested</th>
+                      <th>Score / ML Net</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRecentAppsBody">
+                    <tr><td colspan="5" class="empty-state">Loading applications...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Application Pipeline Status</h2>
+                  <div class="card-subtitle">Live status distribution from SQLite backend</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box" style="height: 240px;">
+                  <canvas id="dashStatusChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disclaimer-bar">
+            <strong>Underwriting Separation Policy:</strong> Rule-based Credit Score (300–900) and Random Forest ML Predicted Monthly Net Income (₹) are tracked independently. Automated underwriting scores assist officer review; all approvals and disbursements remain manual officer decisions. Demo/simulated workflows are labelled accordingly.
+          </div>
+        </section>
+
+        <!-- 2. LOAN APPLICATIONS -->
+        <section id="sec-applications" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Loan Applications Queue</h2>
+                <div class="card-subtitle">Search, filter, sort, and open full 7-tab underwriting case files</div>
+              </div>
+              <button id="refreshAppsBtn" class="btn btn-outline btn-sm" type="button">Refresh Queue</button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <input id="appSearchInput" class="input input-search" type="search" placeholder="Search by App ID, worker name, phone, platform, partner ID..." />
+                  <select id="appStatusFilter" class="select">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                    <option value="CLARIFICATION_REQUESTED">CLARIFICATION_REQUESTED</option>
+                    <option value="APPROVED">APPROVED</option>
+                    <option value="DISBURSED">DISBURSED</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="REJECTED">REJECTED</option>
+                  </select>
+                  <select id="appPlatformFilter" class="select">
+                    <option value="">All Platforms</option>
+                    <option value="Zomato">Zomato</option>
+                    <option value="Swiggy">Swiggy</option>
+                    <option value="Uber">Uber</option>
+                    <option value="Ola">Ola</option>
+                    <option value="Blinkit">Blinkit</option>
+                    <option value="Zepto">Zepto</option>
+                  </select>
+                  <select id="appSortSelect" class="select">
+                    <option value="newest">Sort: Newest First</option>
+                    <option value="score_desc">Sort: Credit Score (High-Low)</option>
+                    <option value="amount_desc">Sort: Amount (High-Low)</option>
+                    <option value="income_desc">Sort: ML Net Income (High-Low)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>App ID</th>
+                      <th>Applicant</th>
+                      <th>Platform</th>
+                      <th>Requested</th>
+                      <th>Rule Score (300–900)</th>
+                      <th>ML Net Income</th>
+                      <th>Docs</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appsTableBody">
+                    <tr><td colspan="9" class="empty-state">Loading applications...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="pagination-bar">
+                <span id="appsPageInfo">Showing 0 applications</span>
+                <div style="display:flex; gap:8px;">
+                  <button id="appsPrevBtn" class="btn btn-outline btn-sm" type="button">Previous</button>
+                  <button id="appsNextBtn" class="btn btn-outline btn-sm" type="button">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. WORKER DIRECTORY -->
+        <section id="sec-workers" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Registered Gig Worker Directory</h2>
+                <div class="card-subtitle">Verified accounts, platform tenure, verification statuses, and loan count</div>
+              </div>
+              <input id="workerSearchInput" class="input" style="min-width: 240px;" type="search" placeholder="Filter by worker name, phone, ID, platform..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Worker ID</th>
+                    <th>Name &amp; Phone</th>
+                    <th>Platform &amp; Partner ID</th>
+                    <th>KYC / PAN / OTP</th>
+                    <th>Avg Monthly Earnings</th>
+                    <th>Tenure</th>
+                    <th>Applications</th>
+                  </tr>
+                </thead>
+                <tbody id="workersTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading worker directory...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DOCUMENT VERIFICATION -->
+        <section id="sec-documents" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Earnings Statement &amp; Document Verification</h2>
+                <div class="card-subtitle">PyMuPDF-parsed gig earnings PDFs awaiting or completed officer review</div>
+              </div>
+              <select id="docStatusFilter" class="select">
+                <option value="">All Document Statuses</option>
+                <option value="PENDING_REVIEW">PENDING_REVIEW</option>
+                <option value="MANUAL_REVIEW_REQUIRED">MANUAL_REVIEW_REQUIRED</option>
+                <option value="PENDING_NBFC_REVIEW">PENDING_NBFC_REVIEW</option>
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="CLARIFICATION_REQUIRED">CLARIFICATION_REQUIRED</option>
+                <option value="REJECTED">REJECTED</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stmt ID</th>
+                    <th>Applicant &amp; App</th>
+                    <th>File &amp; Period</th>
+                    <th>Gross / Net Extracted</th>
+                    <th>Extraction Flag</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="docsTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading uploaded statements...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. INCOME ASSESSMENTS -->
+        <section id="sec-income" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Income &amp; Credit Risk Assessments</h2>
+                <div class="card-subtitle">Side-by-side comparison of Rule-Based Credit Score vs. Random Forest ML Predicted Monthly Net Income</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Applicant</th>
+                    <th>Platform</th>
+                    <th>Rule-Based Score (300–900)</th>
+                    <th>Risk Tier</th>
+                    <th>ML Predicted Monthly Net Income</th>
+                    <th>Model Version</th>
+                    <th>Case Review</th>
+                  </tr>
+                </thead>
+                <tbody id="incomeTableBody">
+                  <tr><td colspan="8" class="empty-state">Loading income assessments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6A. EARNINGS MONITORING -->
+        <section id="sec-earnings" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Dynamic Gig Worker Earnings &amp; Activity Monitoring</h2>
+                <div class="card-subtitle">Monitor earnings increases, decreases, multi-day inactivity, zero-earnings weeks &amp; delayed payouts (normal updates adjust repayment automatically)</div>
+              </div>
+              <select id="emTrendFilter" class="select">
+                <option value="">All Activity Signals</option>
+                <option value="DECREASED">Earnings Decreased</option>
+                <option value="INCREASED">Earnings Increased</option>
+                <option value="ZERO_OR_INACTIVE">Zero Earnings / Inactive</option>
+                <option value="HIGH_INACTIVITY">Multiple Inactive Days (&ge;3d)</option>
+                <option value="DELAYED_PAYOUT">Delayed Payouts</option>
+                <option value="HARDSHIP">Hardship Deferrals Active</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Worker ID &amp; Name</th>
+                    <th>Platform</th>
+                    <th>Latest Earnings</th>
+                    <th>Previous</th>
+                    <th>Signal / Trend</th>
+                    <th>Active Loan &amp; Current Due</th>
+                    <th>Case Dossier</th>
+                  </tr>
+                </thead>
+                <tbody id="emWorkersBody"><tr><td colspan="7" class="empty-state">Loading worker earnings trends...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Simulated Earnings Webhook / Feed Demo</h2>
+                  <div class="card-subtitle">Demonstrates automatic backend adaptive recalculation without manual officer edits</div>
+                </div>
+                <span class="badge badge-sim">Simulated Test Data</span>
+              </div>
+              <div class="card-body">
+                <form id="nbfcSimForm">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="nbfcSimWorker">Target Worker</label>
+                      <select id="nbfcSimWorker" class="select" required></select>
+                    </div>
+                    <div class="field">
+                      <label for="nbfcSimScenario">Earnings Scenario</label>
+                      <select id="nbfcSimScenario" class="select">
+                        <option value="normal_week">Week 1: Normal (₹5,000 net)</option>
+                        <option value="income_drop">Week 2: Earnings Fall (₹2,500 net)</option>
+                        <option value="severe_drop">Week 3: Low Week (₹1,000 net)</option>
+                        <option value="income_spike">Week 4: Income Spike (₹6,000 net)</option>
+                        <option value="zero_earnings">Zero Earnings Week (₹0 net)</option>
+                        <option value="delayed_payout">Payout Delayed (₹3,200 · DELAYED)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top:14px;">
+                    <button id="nbfcSimBtn" class="btn btn-teal" type="submit">Dispatch Simulated Platform Feed Event</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Platform Earnings Log</h2>
+                  <div class="card-subtitle">Verified PDF &amp; clearly-labelled simulated updates ingested into engine</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:280px; overflow-y:auto;">
+                <table style="min-width:100%;">
+                  <thead><tr><th>Date</th><th>Worker &amp; Platform</th><th>Net (Incentives / Adj.)</th><th>Payout &amp; Ref</th><th>Data Provenance</th></tr></thead>
+                  <tbody id="emRecordsBody"><tr><td colspan="5" class="empty-state">No earnings updates recorded yet.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="synLiveNbfcCard" style="margin-top:16px; border-left:4px solid var(--teal-700);">
+            <div class="card-header">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <h2 class="card-title" style="margin:0;">Synthetic Live Earnings Monitor</h2>
+                  <span id="nbfcSynStatusBadge" class="badge badge-success">RUNNING</span>
+                  <span class="badge badge-warning">SIMULATED LIVE DATA</span>
+                  <span class="badge badge-neutral">SOURCE: SYNTHETIC DATASET</span>
+                  <span class="badge badge-info">DEMO ENVIRONMENT</span>
+                </div>
+                <div class="card-subtitle" id="nbfcSynMetaSub">Synchronised with backend SmartRepay_Updated_Gig_Worker_Dataset.csv simulation · Auto-refreshing every 15s</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button id="nbfcSynStartBtn" class="btn btn-primary btn-sm" type="button" onclick="controlNbfcSimulation('START')">Start Simulation</button>
+                <button id="nbfcSynPauseBtn" class="btn btn-outline btn-sm" type="button" onclick="controlNbfcSimulation('PAUSE')">Pause Simulation</button>
+                <button id="nbfcSynResetBtn" class="btn btn-danger btn-sm" type="button" onclick="controlNbfcSimulation('RESET')">Reset Demo Simulation</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;" id="nbfcSynLastUpdated">Last updated: —</div>
+              <div id="nbfcSevenDayChartCard" style="margin-bottom:14px; padding:12px; border:1px solid var(--border); border-radius:10px; background:#F8FAFC;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <div>
+                    <strong style="font-size:13px;">Interactive Worker-Wise 7-Day Earnings &amp; Capacity Chart</strong>
+                    <span class="badge badge-warning" style="margin-left:6px; font-size:10px;">SYNTHETIC DEMO DATA</span>
+                  </div>
+                  <div style="font-size:11.5px; color:var(--text-muted);" id="nbfcChartSummaryMeta">Synchronized with Worker Dashboard calculations</div>
+                </div>
+                <div id="nbfcSevenDayChartBox" style="width:100%; overflow-x:auto;">
+                  <div class="empty-state">Waiting for synthetic worker data...</div>
+                </div>
+              </div>
+              <div id="nbfcDecisionSupportCard" style="margin-bottom:14px; padding:12px; border:1px solid #BFDBFE; border-radius:10px; background:#EFF6FF;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                  <strong style="font-size:13px; color:#1E40AF;">NBFC Decision Support — Worker Financial Overview (Advisory Only)</strong>
+                  <span class="badge badge-info">MANUAL OFFICER REVIEW REQUIRED</span>
+                </div>
+                <div id="nbfcDecisionSupportGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+                  <div class="empty-state">Waiting for worker decision-support metrics...</div>
+                </div>
+              </div>
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table>
+                  <thead><tr><th>Worker ID</th><th>Mapped CSV Profile</th><th>1-Day / Weekly Net</th><th>Ability to Pay</th><th>Platform-Wise Breakdown</th><th>Active Loan Balance</th><th>Final Weekly Due</th></tr></thead>
+                  <tbody id="nbfcSynWorkersBody"><tr><td colspan="7" class="empty-state">Waiting for synthetic worker mappings...</td></tr></tbody>
+                </table>
+              </div>
+              <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
+                <table>
+                  <thead><tr><th>Timestamp</th><th>Worker</th><th>Event Type &amp; Platform</th><th>Net Earnings</th><th>Settlement</th><th>Adaptive Preview</th><th>Source</th></tr></thead>
+                  <tbody id="nbfcSynEventsBody"><tr><td colspan="7" class="empty-state">Waiting for synthetic simulation events...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6C. PLATFORM CONNECTIONS & INTEGRATION MONITORING -->
+        <section id="sec-connections" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Future Platform Integration Centre &amp; API Readiness</h2>
+                <div class="card-subtitle">Live OAuth2 credentials are only marked active when configured server-side; unconfigured connectors fall back cleanly to authorized PDF statements or labelled simulated feeds</div>
+              </div>
+              <span class="badge badge-info">INTEGRATION ROADMAP</span>
+            </div>
+            <div class="card-body">
+              <div style="padding:10px 12px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; font-size:12.5px; margin-bottom:12px;">
+                <strong>Future Authorised Data Flow:</strong>
+                <span class="mono">Gig Worker Platforms</span> → <span class="mono">Authorised Data Connectors (OAuth2 / Account Aggregator)</span> → <span class="mono">Earnings Verification</span> → <span class="mono">SmartRepay Algorithms</span> → <span class="mono">NBFC Decision System</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:14px;">
+                <div class="kv-box"><div class="kv-k">Zomato</div><div style="margin-top:4px;"><span class="badge badge-warning">Demo Simulation Active</span> <span class="badge badge-neutral">Awaiting Official API Access</span></div></div>
+                <div class="kv-box"><div class="kv-k">Swiggy</div><div style="margin-top:4px;"><span class="badge badge-warning">Demo Simulation Active</span> <span class="badge badge-neutral">Awaiting Official API Access</span></div></div>
+                <div class="kv-box"><div class="kv-k">Uber</div><div style="margin-top:4px;"><span class="badge badge-warning">Demo Simulation Active</span> <span class="badge badge-neutral">Awaiting Official API Access</span></div></div>
+                <div class="kv-box"><div class="kv-k">Ola</div><div style="margin-top:4px;"><span class="badge badge-warning">Demo Simulation Active</span> <span class="badge badge-neutral">Integration Not Configured</span></div></div>
+                <div class="kv-box"><div class="kv-k">Rapido</div><div style="margin-top:4px;"><span class="badge badge-warning">Demo Simulation Active</span> <span class="badge badge-neutral">Integration Not Configured</span></div></div>
+                <div class="kv-box"><div class="kv-k">Blinkit</div><div style="margin-top:4px;"><span class="badge badge-warning">Demo Simulation Active</span> <span class="badge badge-neutral">Awaiting Official API Access</span></div></div>
+              </div>
+              <div id="connReadinessGrid" class="readiness-grid">
+                <div class="empty-state">Checking connector capabilities...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Worker Platform Consents &amp; Sync Status</h2>
+                <div class="card-subtitle">Multi-platform authorized linkages across Zomato, Blinkit, Swiggy, Uber, Ola, and Rapido (zero passwords stored)</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Worker</th>
+                    <th>Platform &amp; Partner ID</th>
+                    <th>Auth Mode</th>
+                    <th>Consent</th>
+                    <th>Status</th>
+                    <th>Last Sync &amp; Diagnostics</th>
+                  </tr>
+                </thead>
+                <tbody id="nbfcConnTableBody">
+                  <tr><td colspan="6" class="empty-state">Loading worker platform connections...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6B. ADAPTIVE REPAYMENT MANAGEMENT -->
+        <section id="sec-repayment" class="section-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Automatic Adjustments Applied</div>
+              <div class="kpi-value" id="arTotalAdj">0</div>
+              <div class="kpi-note">Event-driven backend recalculations</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Hardship Review Alerts</div>
+              <div class="kpi-value" id="arHardshipCnt">0</div>
+              <div class="kpi-note">Zero-income or delayed-payout deferrals</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Expected vs Collected (Sim)</div>
+              <div class="kpi-value mono" style="font-size:18px;" id="arExpVsCol">₹0 / ₹0</div>
+              <div class="kpi-note">Simulated NACH/UPI ledger</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Failed Simulated Payments</div>
+              <div class="kpi-value" id="arFailedCnt">0</div>
+              <div class="kpi-note">Exceptions flagged</div>
+            </div>
+          </div>
+
+          <div class="card" id="nbfcRiskCopilotCard" style="margin-bottom:16px; border-left:4px solid #D97706;">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <h2 class="card-title">NBFC Hardship &amp; Risk Early-Warning Co-Pilot (Advisory Only)</h2>
+                <div class="card-subtitle">Automated early-warning signals for consecutive zero-earning days, &gt;40% income drops, repeated payout failures, and hardship deferrals</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="riskAlertStatusFilter" class="select" style="width:auto; min-width:130px; padding:5px 8px; font-size:12.5px;" onchange="loadNbfcRiskAlerts()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="OPEN">OPEN</option>
+                  <option value="UNDER_REVIEW">UNDER REVIEW</option>
+                  <option value="RECOVERED">RECOVERED</option>
+                  <option value="RESOLVED">RESOLVED</option>
+                </select>
+                <button class="btn btn-outline btn-sm" type="button" onclick="loadNbfcRiskAlerts()">Refresh Alerts</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Detected</th><th>Worker</th><th>Category &amp; Severity</th><th>Earnings &amp; Capacity</th><th>Advisory Recommendation</th><th>Status &amp; Officer Actions</th></tr></thead>
+                <tbody id="nbfcRiskAlertsBody"><tr><td colspan="6" class="empty-state">No risk alerts detected yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Hardship &amp; Exception Monitoring Queue</h2>
+                <div class="card-subtitle">Workers with deferred installments due to zero earnings, delayed payouts, or inactive streaks (no principal silently erased)</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>App ID</th><th>Worker</th><th>Platform</th><th>Hardship Status</th><th>Prev -> Revised</th><th>Balance</th><th>Reason &amp; Review</th></tr></thead>
+                <tbody id="arHardshipBody"><tr><td colspan="7" class="empty-state">No active hardship alerts.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Smart Flexible Repayment — Active Loan Matrix</h2>
+                <div class="card-subtitle">Verified earnings triggers, repayment rate, affordability ceiling, cycle cap, previous vs. revised due, and PDN/payment status</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Loan &amp; Borrower</th>
+                    <th>Verified Earnings Input</th>
+                    <th>Rate, Affordability &amp; Cap</th>
+                    <th>Formula &amp; Previous → Recalculated</th>
+                    <th>Remaining Balance</th>
+                    <th>PDN &amp; Collection Status</th>
+                  </tr>
+                </thead>
+                <tbody id="nbfcAlgo3MatrixBody"><tr><td colspan="6" class="empty-state">No active/approved loans loaded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Automatic Repayment Adjustment Audit History</h2>
+                <div class="card-subtitle">Every recalculation is triggered automatically by incoming earnings &amp; fully traceable</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Loan / Worker</th><th>Trigger Earnings</th><th>Prev -> Revised</th><th>Type</th><th>Rule Reason</th></tr></thead>
+                <tbody id="arAdjustmentsBody"><tr><td colspan="6" class="empty-state">No adaptive adjustments recorded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">UPI Autopay &amp; Settlement Console (Local Simulator / PayU Sandbox)</h2>
+                <div class="card-subtitle">Mandate limits &amp; validity, Pre-Debit Notices (48h weekly NPCI), payment status vs actual NBFC bank settlement (UTR) · Simulated items clearly marked SIMULATED</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span id="nbfcPayuModeBadge" class="badge badge-warning">LOCAL SIMULATOR (SIMULATED)</span>
+                <button id="nbfcSettleSimulatedBtn" class="btn btn-teal btn-sm" type="button">Settle Simulated Captures (SIM-UTR)</button>
+                <button id="nbfcSyncSettlementsBtn" class="btn btn-outline btn-sm" type="button">Sync PayU Settlements (UTR)</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="padding:12px 14px; border-radius:8px; border:1px solid #99F6E4; background:#F0FDFA; font-size:12.5px; margin-bottom:12px; line-height:1.55;">
+                <strong>How Revenue-Based Repayment Connects to Autopay:</strong>
+                <ol style="margin:6px 0 0 18px; padding:0;">
+                  <li><strong>Earnings Verified</strong> (<a href="#sec-earnings" onclick="showSection('earnings'); return false;">Earnings Monitoring</a> / PDF): Adaptive engine automatically updates each loan's <strong>Current Adaptive Due</strong> (e.g. 10% of net income, capped at mandate limit, or ₹0 deferral on zero earnings).</li>
+                  <li><strong>Send Adaptive PDN</strong>: Under <em>Authorized Mandates</em> below, click <strong>Send Adaptive PDN (Sim)</strong> to schedule the 48-hour weekly Pre-Debit Notice for that exact adaptive amount.</li>
+                  <li><strong>Execute Debit &amp; Settle</strong>: Use <strong>Sim Success / Sim Pending / Sim Fail</strong> in the queue below (enable immediate simulator override to test without waiting 48h), then click <strong>Settle Simulated Captures (SIM-UTR)</strong>.</li>
+                </ol>
+                <label style="display:inline-flex; align-items:center; gap:7px; margin-top:8px; cursor:pointer; font-weight:600; color:var(--teal-800);">
+                  <input id="nbfcSimOverrideWait" type="checkbox" checked />
+                  <span>Allow immediate simulator debit execution (bypass 48-hour weekly PDN wait in local demo)</span>
+                </label>
+              </div>
+              <div id="nbfcPayuReadinessNote" style="padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#F8FAFC; font-size:12.5px; margin-bottom:14px;">
+                Checking PayU provider status...
+              </div>
+              <h3 style="font-size:13.5px; margin:0 0 8px;">UPI Autopay Servicing &amp; Transaction Monitor</h3>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Worker ID</th>
+                      <th>Loan ID</th>
+                      <th>Mandate Status</th>
+                      <th>Payment Amount</th>
+                      <th>Scheduled Date</th>
+                      <th>Pre-Debit Notice</th>
+                      <th>Debit Status</th>
+                      <th>Transaction Ref</th>
+                      <th>Settlement Status</th>
+                      <th>Outstanding Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nbfcServicingMonitorBody"><tr><td colspan="10" class="empty-state">No UPI Autopay servicing records yet.</td></tr></tbody>
+                </table>
+              </div>
+              <h3 style="font-size:13.5px; margin:0 0 8px;">Authorized Mandates &amp; Collection Actions</h3>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead><tr><th>Loan &amp; Worker</th><th>Mode</th><th>Mandate Status &amp; ID</th><th>Authorized Limits &amp; Validity</th><th>Balance / Adaptive Due</th><th>Actions</th></tr></thead>
+                  <tbody id="nbfcMandatesBody"><tr><td colspan="6" class="empty-state">No mandates registered yet.</td></tr></tbody>
+                </table>
+              </div>
+              <h3 style="font-size:13.5px; margin:0 0 8px;">Pre-Debit Notice (PDN) &amp; Recurring Debit Queue</h3>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead><tr><th>Loan &amp; Cycle</th><th>Mode</th><th>Request Amt</th><th>PDN Status &amp; Debit Date</th><th>Debit Status</th><th>Provider Txn / Actions</th></tr></thead>
+                  <tbody id="nbfcColReqsBody"><tr><td colspan="6" class="empty-state">No PayU pre-debit or collection requests yet.</td></tr></tbody>
+                </table>
+              </div>
+              <h3 style="font-size:13.5px; margin:0 0 8px;">Complete Repayment &amp; Settlement History (Capture ≠ Settlement)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Cycle &amp; Loan</th><th>Mode</th><th>Payment Txn ID</th><th>Requested / Collected</th><th>Payment Status</th><th>Settlement Status &amp; UTR</th><th>Note</th></tr></thead>
+                  <tbody id="nbfcRepayLedgerBody"><tr><td colspan="7" class="empty-state">No repayment transactions recorded yet.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Repayment &amp; Mandate Portfolio</h2>
+                <div class="card-subtitle">Approved, disbursed, and active loans with current revised repayment amount &amp; disbursement controls</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Borrower</th>
+                    <th>Approved / Balance</th>
+                    <th>Current Adaptive Due</th>
+                    <th>Repaid</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="repaymentTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading repayment records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. NOTIFICATIONS -->
+        <section id="sec-notifications" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">NBFC Notification Centre</h2>
+                <div class="card-subtitle">Real-time Server-Sent Events (SSE) alerts for loan submissions, document uploads, and borrower actions</div>
+              </div>
+              <button id="markAllReadBtn" class="btn btn-primary btn-sm" type="button">Mark All as Read</button>
+            </div>
+            <div class="card-body" id="notificationsList">
+              <div class="empty-state">Loading notifications...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS AND ANALYTICS -->
+        <section id="sec-analytics" class="section-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Approved / Disbursed</div>
+              <div class="kpi-value" id="anApprovedTotal">₹0</div>
+              <div class="kpi-note">Live portfolio sum</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Repaid</div>
+              <div class="kpi-value" id="anRepaidTotal">₹0</div>
+              <div class="kpi-note">Recorded repayments</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Portfolio Balance</div>
+              <div class="kpi-value" id="anBalanceTotal">₹0</div>
+              <div class="kpi-note">Remaining principal</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active / Repaying Loans</div>
+              <div class="kpi-value" id="anActiveCount">0</div>
+              <div class="kpi-note">Across all platforms</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Applications by Platform</h2>
+                  <div class="card-subtitle">Live platform mix across loan applications</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="anPlatformChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Application Volume</h2>
+                  <div class="card-subtitle">Requested volume and count by month</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="anMonthlyChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. SETTINGS -->
+        <section id="sec-settings" class="section-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Portal &amp; Underwriting Settings</h2>
+                <div class="card-subtitle">Configure NBFC underwriting policy parameters, review officer profile, session security, and portal preferences</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="settings-tabs" role="tablist">
+                <button class="settings-tab-btn active" data-settings-tab="policy" type="button">NBFC Policy Parameters</button>
+                <button class="settings-tab-btn" data-settings-tab="profile" type="button">Officer Profile</button>
+                <button class="settings-tab-btn" data-settings-tab="security" type="button">Account &amp; Session Info</button>
+                <button class="settings-tab-btn" data-settings-tab="preferences" type="button">Notification &amp; Display</button>
+                <button class="settings-tab-btn" data-settings-tab="about" type="button">About SmartRepay</button>
+              </div>
+
+              <!-- Pane 1: Policy -->
+              <div id="settings-pane-policy" class="settings-pane active">
+                <form id="nbfcSettingsForm">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="setAffordCap">Affordability Cap (% of ML Predicted Net Income)</label>
+                      <input id="setAffordCap" class="input" type="number" step="0.5" min="10" max="60" required />
+                      <span class="field-hint">Maximum recommended monthly repayment share of predicted net income.</span>
+                    </div>
+                    <div class="field">
+                      <label for="setCollectionRate">Default Dynamic Collection Rate (%)</label>
+                      <input id="setCollectionRate" class="input" type="number" step="0.5" min="5" max="40" required />
+                      <span class="field-hint">Used when dynamic payout-linked repayment mode is selected.</span>
+                    </div>
+                    <div class="field">
+                      <label for="setMaxCycleCap">Max Cycle Deduction Cap (₹)</label>
+                      <input id="setMaxCycleCap" class="input" type="number" step="100" min="500" max="25000" required />
+                      <span class="field-hint">Hard per-cycle collection ceiling to protect worker take-home pay.</span>
+                    </div>
+                    <div class="field">
+                      <label for="setMinTenure">Minimum Repayment Tenure (Months)</label>
+                      <input id="setMinTenure" class="input" type="number" step="1" min="1" max="12" required />
+                      <span class="field-hint">Minimum months permitted across standard and flexible plans.</span>
+                    </div>
+                    <div class="field">
+                      <label for="setMaxLoan">Maximum Loan Amount (₹)</label>
+                      <input id="setMaxLoan" class="input" type="number" step="500" min="2000" max="100000" required />
+                      <span class="field-hint">Upper borrowing ceiling across the institution.</span>
+                    </div>
+                    <div class="field">
+                      <label>Last Policy Update</label>
+                      <input id="setUpdatedAt" class="input" type="text" readonly />
+                      <span class="field-hint">Persisted directly in SQLite `nbfc_settings`.</span>
+                    </div>
+                    <div class="field" style="grid-column: 1 / -1; background:#F8FAFC; border:1px solid var(--border); padding:10px 12px; border-radius:8px;">
+                      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+                        <input id="setAutoCollectionEnabled" type="checkbox" />
+                        <span>Enable Autonomous 7-Day Weekly Auto-Collection (SIMULATED DEMO ONLY · Off by Default)</span>
+                      </label>
+                      <span class="field-hint">When enabled in DEMO mode, completed 7-day cycles automatically stage a 48h SIMULATED Pre-Debit Notice and execute simulated Local Payment Simulator debits after the 48h window when bank &amp; mandate are verified.</span>
+                    </div>
+                  </div>
+                  <div style="margin-top: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <button id="savePolicyBtn" class="btn btn-primary" type="submit">Save Underwriting Policy</button>
+                    <button id="reloadPolicyBtn" class="btn btn-outline" type="button">Reload From Server</button>
+                    <button id="runAutoCollectNowBtn" class="btn btn-teal" type="button" onclick="runAutonomousCollectionNow()">Run Auto-Collection Check Now (DEMO)</button>
+                    <span id="policySaveStatus" style="font-size: 13px; color: var(--text-secondary);"></span>
+                  </div>
+                </form>
+                <div style="margin-top:18px;">
+                  <h3 style="font-size:13.5px; margin:0 0 8px;">Autonomous 7-Day Collection Scheduler Queue (SIMULATED)</h3>
+                  <div class="table-wrap" style="max-height:220px; overflow-y:auto;">
+                    <table>
+                      <thead><tr><th>Loan / Cycle</th><th>Worker</th><th>Final Due</th><th>PDN &amp; Scheduled Debit</th><th>Status</th><th>Settlement / Receipt / Reason</th></tr></thead>
+                      <tbody id="nbfcAutoColJobsBody"><tr><td colspan="6" class="empty-state">No autonomous collection jobs scheduled yet.</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pane 2: Officer Profile -->
+              <div id="settings-pane-profile" class="settings-pane">
+                <div class="kv-list">
+                  <div class="kv-box">
+                    <div class="kv-k">Officer Name</div>
+                    <div class="kv-v" id="profOfficerName">—</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">Official Email</div>
+                    <div class="kv-v" id="profOfficerEmail">—</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">Institution Name</div>
+                    <div class="kv-v" id="profInstName">—</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">RBI License Reference (Demo)</div>
+                    <div class="kv-v mono" id="profRbiLicense">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pane 3: Security & Session -->
+              <div id="settings-pane-security" class="settings-pane">
+                <div class="kv-list">
+                  <div class="kv-box">
+                    <div class="kv-k">Session Role</div>
+                    <div class="kv-v" id="secRole">NBFC_OFFICER</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">CSRF &amp; Cookie Protection</div>
+                    <div class="kv-v" id="secCsrfStatus">Enabled (X-CSRF-Token active)</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">Live SSE Notification Stream</div>
+                    <div class="kv-v" id="secSseState">Active</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">Session Controls</div>
+                    <div class="kv-v" style="margin-top: 8px;">
+                      <button class="btn btn-danger btn-sm" type="button" onclick="performLogout()">Sign Out of NBFC Portal</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pane 4: Preferences -->
+              <div id="settings-pane-preferences" class="settings-pane">
+                <div style="display: flex; flex-direction: column; gap: 14px; max-width: 560px;">
+                  <label style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border:1px solid var(--border); border-radius:8px; cursor:pointer;">
+                    <span>
+                      <strong>Live SSE Banner Alerts</strong><br />
+                      <small style="color:var(--text-muted);">Display an instant alert banner when a borrower submits an application or PDF</small>
+                    </span>
+                    <input id="prefLiveBanners" type="checkbox" checked />
+                  </label>
+                  <label style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border:1px solid var(--border); border-radius:8px; cursor:pointer;">
+                    <span>
+                      <strong>Auto-Refresh Portfolio on New Events</strong><br />
+                      <small style="color:var(--text-muted);">Automatically refresh application and notification counters on SSE update</small>
+                    </span>
+                    <input id="prefAutoRefresh" type="checkbox" checked />
+                  </label>
+                  <div>
+                    <button id="savePrefsBtn" class="btn btn-teal" type="button">Save Browser Preferences</button>
+                    <span id="prefsSaveNote" style="margin-left: 10px; font-size: 12.5px; color: var(--text-muted);">Stored locally in your browser.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pane 5: About -->
+              <div id="settings-pane-about" class="settings-pane">
+                <div class="kv-list">
+                  <div class="kv-box">
+                    <div class="kv-k">Application</div>
+                    <div class="kv-v">SmartRepay – Alternative Credit Assessment &amp; Income-Based Flexible Repayment Framework</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">ML Income Model</div>
+                    <div class="kv-v mono">RandomForestRegressor (smartrepay-rf-income-2026.2)</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">PDF Extraction Engine</div>
+                    <div class="kv-v">PyMuPDF Server-Side Parser</div>
+                  </div>
+                  <div class="kv-box">
+                    <div class="kv-k">Project Scope Notice</div>
+                    <div class="kv-v">MCA Major Project · Academic Demonstration Portal</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STATE = {
+      csrfToken: '',
+      officer: null,
+      institution: null,
+      portfolio: null,
+      applications: [],
+      workers: [],
+      documents: [],
+      notifications: [],
+      analytics: null,
+      settings: null,
+      earningsMonitoring: null,
+      adaptiveRepayments: null,
+      platformConnections: [],
+      connectorReadiness: [],
+      appPage: 1,
+      appPageSize: 10,
+      charts: { dashStatus: null, anPlatform: null, anMonthly: null },
+      sse: null,
+      prefs: { liveBanners: true, autoRefresh: true }
+    };
+
+    const SECTION_META = {
+      dashboard: { title: 'Dashboard', subtitle: 'Portfolio overview, underwriting queue & live notifications' },
+      applications: { title: 'Loan Applications', subtitle: 'Filter, review, and open detailed 7-tab loan cases' },
+      workers: { title: 'Worker Directory', subtitle: 'Registered gig workers, platform verification & tenure status' },
+      documents: { title: 'Document Verification', subtitle: 'Inspect PyMuPDF-extracted earnings PDFs & verification outcomes' },
+      income: { title: 'Income Assessments', subtitle: 'Rule-based Credit Score (300–900) vs. ML Predicted Monthly Net Income' },
+      earnings: { title: 'Earnings Monitoring', subtitle: 'Monitor income shifts, inactive days, delayed payouts & platform feed updates' },
+      repayment: { title: 'Adaptive Repayment Management', subtitle: 'Event-triggered schedule adjustments, hardship review & simulated collections' },
+      connections: { title: 'Platform Connections', subtitle: 'Worker OAuth/consent status, multi-platform sync diagnostics & API readiness' },
+      notifications: { title: 'Notifications', subtitle: 'Real-time SSE alert log from worker submissions & actions' },
+      analytics: { title: 'Reports and Analytics', subtitle: 'Platform mix, monthly trends & portfolio recovery metrics' },
+      settings: { title: 'Settings', subtitle: 'NBFC underwriting rules, officer profile, session security & portal preferences' }
+    };
+
+    function esc(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtINR(num) {
+      const n = Number(num || 0);
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function provenanceBadge(src) {
+      const s = String(src || '').toUpperCase();
+      if (s === 'LIVE_PLATFORM_API') {
+        return '<span class="badge badge-teal">Live Platform Data</span>';
+      }
+      if (s === 'UPLOADED_PDF_NBFC_VERIFIED' || s === 'VERIFIED_PDF' || s === 'PDF_UPLOAD' || s === 'VERIFIED') {
+        return '<span class="badge badge-verified">Verified Statement</span>';
+      }
+      if (s === 'NBFC_OFFICER_VERIFIED' || s === 'VERIFIED_NBFC') {
+        return '<span class="badge badge-verified">NBFC Verified</span>';
+      }
+      if (s === 'WORKER_SELF_REPORTED' || s === 'WORKER_NO_PAYOUT_REPORT' || s === 'PENDING_REVIEW') {
+        return '<span class="badge badge-warning">Unverified Self-Report</span>';
+      }
+      if (s === 'MODEL_PREDICTION') {
+        return '<span class="badge badge-info">Model Prediction</span>';
+      }
+      if (s.includes('SIMULATED')) {
+        return '<span class="badge badge-sim">Simulated Test Data</span>';
+      }
+      return `<span class="badge badge-neutral">${esc(src || 'Pending Record')}</span>`;
+    }
+
+    function statusBadge(status) {
+      const s = String(status || 'UNKNOWN').toUpperCase();
+      if (['APPROVED', 'VERIFIED', 'ACTIVE', 'DISBURSED', 'PAID', 'CAPTURED', 'SETTLED', 'SIMULATED_CAPTURED', 'SIMULATED_SETTLED'].includes(s)) {
+        return `<span class="badge badge-success">${esc(s)}</span>`;
+      }
+      if (['PENDING', 'UNDER_REVIEW', 'PENDING_REVIEW', 'MANUAL_REVIEW', 'MANUAL_REVIEW_REQUIRED', 'PENDING_NBFC_REVIEW', 'PENDING_AUTHORIZATION', 'PENDING_SIMULATED_AUTHORIZATION', 'PENDING_SETTLEMENT', 'READY_FOR_DEBIT', 'PDN_SENT', 'SIMULATED_PENDING'].includes(s)) {
+        return `<span class="badge badge-warning">${esc(s)}</span>`;
+      }
+      if (['CLARIFICATION_REQUESTED', 'CLARIFICATION_REQUIRED', 'PAUSED', 'DEFERRED', 'HARDSHIP_DEFER', 'INCREASE', 'DECREASE', 'UNCHANGED', 'CAPPED_BY_BALANCE'].includes(s)) {
+        return `<span class="badge badge-info">${esc(s)}</span>`;
+      }
+      if (['REJECTED', 'FAILED', 'SIMULATED_FAILED', 'REVOKED', 'EXPIRED'].includes(s)) {
+        return `<span class="badge badge-danger">${esc(s)}</span>`;
+      }
+      return `<span class="badge badge-neutral">${esc(s)}</span>`;
+    }
+
+    function showBanner(msg, type = 'info') {
+      const stack = document.getElementById('bannerStack');
+      if (!stack) return;
+      const div = document.createElement('div');
+      div.className = `alert-banner ${type}`;
+      div.innerHTML = `<span>${esc(msg)}</span><button type="button" class="btn btn-outline btn-sm" style="height:24px;padding:0 8px;" onclick="this.parentElement.remove()">Dismiss</button>`;
+      stack.prepend(div);
+      setTimeout(() => { if (div.parentElement) div.remove(); }, 7000);
+    }
+
+    async function apiJson(url, opts = {}) {
+      const headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+      if (opts.method && opts.method.toUpperCase() !== 'GET') {
+        headers['Content-Type'] = 'application/json';
+        if (STATE.csrfToken) headers['X-CSRF-Token'] = STATE.csrfToken;
+      }
+      const res = await fetch(url, {
+        method: opts.method || 'GET',
+        headers,
+        body: opts.body,
+        credentials: 'same-origin'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        if (!url.includes('/api/auth/session')) {
+          window.location.href = '/nbfc_login.html';
+        }
+        throw new Error(data.message || data.error || 'Authentication required');
+      }
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function loadPreferences() {
+      try {
+        const raw = localStorage.getItem('sr_nbfc_prefs');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          STATE.prefs.liveBanners = parsed.liveBanners !== false;
+          STATE.prefs.autoRefresh = parsed.autoRefresh !== false;
+        }
+      } catch (_) {}
+      const bEl = document.getElementById('prefLiveBanners');
+      const rEl = document.getElementById('prefAutoRefresh');
+      if (bEl) bEl.checked = STATE.prefs.liveBanners;
+      if (rEl) rEl.checked = STATE.prefs.autoRefresh;
+    }
+
+    function showSection(name) {
+      if (!SECTION_META[name]) name = 'dashboard';
+      document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`sec-${name}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === name);
+      });
+
+      document.getElementById('topbarTitle').textContent = SECTION_META[name].title;
+      document.getElementById('topbarSubtitle').textContent = SECTION_META[name].subtitle;
+
+      closeSidebar();
+
+      if (name === 'analytics') {
+        renderAnalyticsCharts();
+      } else if (name === 'dashboard') {
+        renderDashboardCharts();
+      } else if (name === 'settings') {
+        loadSettings().catch(() => {});
+      }
+    }
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    }
+
+    async function performLogout() {
+      try {
+        await apiJson('/api/logout', { method: 'POST', body: '{}' });
+      } catch (_) {}
+      window.location.href = '/nbfc_login.html';
+    }
+
+    function renderPortfolio() {
+      const p = STATE.portfolio || {};
+      const appsByStatus = p.applications || {};
+      const totalApps = Object.values(appsByStatus).reduce((acc, v) => acc + Number(v || 0), 0);
+      const pendingCount = Number(appsByStatus.PENDING || 0) + Number(appsByStatus.PENDING_NBFC_REVIEW || 0) + Number(appsByStatus.UNDER_REVIEW || 0) + Number(appsByStatus.CLARIFICATION_REQUESTED || 0);
+      const approvedCount = Number(appsByStatus.APPROVED || 0) + Number(appsByStatus.DISBURSED || 0) + Number(appsByStatus.ACTIVE || 0);
+      const pendingDocs = Number((p.statements && p.statements.PENDING_NBFC_REVIEW) || 0);
+      const activeMandates = Number((p.mandates && p.mandates.ACTIVE) || 0);
+      const unread = Number(p.unread_notifications || 0);
+
+      document.getElementById('kpiTotalApps').textContent = totalApps;
+      document.getElementById('kpiAppSplit').textContent = `Pending/Review: ${pendingCount} · Approved/Active: ${approvedCount}`;
+      document.getElementById('kpiTotalRequested').textContent = fmtINR(p.total_requested_amount || 0);
+      document.getElementById('kpiOutstanding').textContent = fmtINR(p.outstanding_balance || 0);
+      document.getElementById('kpiMandatesNote').textContent = `Active repayment mandates: ${activeMandates}`;
+      document.getElementById('kpiPendingDocs').textContent = pendingDocs;
+      document.getElementById('kpiUnreadNotifsNote').textContent = `Unread alerts: ${unread}`;
+
+      document.getElementById('badgeApps').textContent = totalApps;
+      document.getElementById('badgePendingDocs').textContent = pendingDocs;
+      updateNotificationBadges(unread);
+      renderDashboardCharts();
+    }
+
+    function updateNotificationBadges(unreadCount) {
+      const unread = Number(unreadCount || 0);
+      document.getElementById('badgeUnreadNotifs').textContent = unread;
+      const bell = document.getElementById('bellCount');
+      bell.textContent = unread > 99 ? '99+' : String(unread);
+      bell.classList.toggle('visible', unread > 0);
+    }
+
+    function renderDashboardCharts() {
+      const canvas = document.getElementById('dashStatusChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const p = STATE.portfolio || {};
+      const byStatus = p.applications || {};
+      const labels = Object.keys(byStatus);
+      const values = Object.values(byStatus);
+
+      if (STATE.charts.dashStatus) STATE.charts.dashStatus.destroy();
+      STATE.charts.dashStatus = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['No Applications'],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: labels.length
+              ? ['#0F766E', '#64748B', '#D97706', '#16A34A', '#0284C7', '#B91C1C']
+              : ['#E2E8F0'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter', size: 12 } } }
+          }
+        }
+      });
+    }
+
+    function getFilteredApps() {
+      const q = (document.getElementById('appSearchInput').value || '').trim().toLowerCase();
+      const st = document.getElementById('appStatusFilter').value;
+      const pl = document.getElementById('appPlatformFilter').value;
+      const sort = document.getElementById('appSortSelect').value;
+
+      const list = STATE.applications.filter(a => {
+        if (st && String(a.status || '').toUpperCase() !== st) return false;
+        if (pl && String(a.platform || '').toLowerCase() !== pl.toLowerCase()) return false;
+        if (!q) return true;
+        const hay = `${a.id} ${a.worker_id_label} ${a.applicant_name} ${a.phone} ${a.platform} ${a.partner_id} ${a.loan_reason}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'score_desc') return Number(b.ai_credit_score || 0) - Number(a.ai_credit_score || 0);
+        if (sort === 'amount_desc') return Number(b.requested_amount || 0) - Number(a.requested_amount || 0);
+        if (sort === 'income_desc') return Number(b.predicted_net_income || 0) - Number(a.predicted_net_income || 0);
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
+      return list;
+    }
+
+    function renderApplications() {
+      const recentBody = document.getElementById('dashRecentAppsBody');
+      const recent = STATE.applications.slice(0, 6);
+      if (!recent.length) {
+        recentBody.innerHTML = '<tr><td colspan="5" class="empty-state">No loan applications found in database.</td></tr>';
+      } else {
+        recentBody.innerHTML = recent.map(a => `
+          <tr>
+            <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}">#APP-${esc(a.id)}</a></td>
+            <td><strong>${esc(a.applicant_name || 'Worker')}</strong><br><small style="color:var(--text-muted);">${esc(a.platform || '—')} · ${esc(a.phone || '')}</small></td>
+            <td class="mono">${fmtINR(a.requested_amount)}</td>
+            <td>Score: <strong>${esc(a.ai_credit_score || '—')}</strong><br><small style="color:var(--teal-700);">ML Net: ${a.predicted_net_income ? fmtINR(a.predicted_net_income) : 'Pending'}</small></td>
+            <td>${statusBadge(a.status)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const filtered = getFilteredApps();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / STATE.appPageSize));
+      if (STATE.appPage > totalPages) STATE.appPage = totalPages;
+      const start = (STATE.appPage - 1) * STATE.appPageSize;
+      const slice = filtered.slice(start, start + STATE.appPageSize);
+
+      const tbody = document.getElementById('appsTableBody');
+      if (!slice.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No matching applications found.</td></tr>';
+      } else {
+        tbody.innerHTML = slice.map(a => `
+          <tr>
+            <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}">#APP-${esc(a.id)}</a></td>
+            <td><strong>${esc(a.applicant_name || '—')}</strong><br><small class="mono" style="color:var(--text-muted);">${esc(a.worker_id_label || '')} · ${esc(a.phone || '')}</small></td>
+            <td>${esc(a.platform || '—')}<br><small class="mono" style="color:var(--text-muted);">${esc(a.partner_id || '—')}</small></td>
+            <td class="mono">${fmtINR(a.requested_amount)}<br><small style="color:var(--text-muted);">${a.is_first_time_borrower === 0 ? 'Repeat' : 'First-Time'} · Limit ${fmtINR(a.eligible_limit_at_application || 2000)}</small></td>
+            <td><strong>${esc(a.ai_credit_score || '—')}</strong> <small style="color:var(--text-muted);">${esc(a.risk_tier || '')}</small></td>
+            <td class="mono">${a.predicted_net_income ? fmtINR(a.predicted_net_income) : '—'}</td>
+            <td>${esc(a.document_count || 0)} total (${esc(a.pending_doc_count || 0)} pending)</td>
+            <td>${statusBadge(a.status)}<br><small style="color:var(--text-muted);">${a.loan_agreement_accepted ? 'Agreement Accepted' : 'Agreement Pending'}</small></td>
+            <td><a class="btn btn-primary btn-sm" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}">Review Case</a></td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('appsPageInfo').textContent =
+        `Showing ${total ? start + 1 : 0}–${Math.min(start + slice.length, total)} of ${total} applications (Page ${STATE.appPage} of ${totalPages})`;
+      document.getElementById('appsPrevBtn').disabled = STATE.appPage <= 1;
+      document.getElementById('appsNextBtn').disabled = STATE.appPage >= totalPages;
+    }
+
+    function renderWorkers() {
+      const q = (document.getElementById('workerSearchInput').value || '').trim().toLowerCase();
+      const rows = STATE.workers.filter(w => {
+        if (!q) return true;
+        const hay = `${w.worker_id_label} ${w.name} ${w.phone} ${w.platform} ${w.partner_id}`.toLowerCase();
+        return hay.includes(q);
+      });
+      const tbody = document.getElementById('workersTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No registered workers match the filter.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(w => `
+        <tr>
+          <td class="mono">${esc(w.worker_id_label || ('SRW-' + w.id))}</td>
+          <td><strong>${esc(w.name || 'Worker')}</strong><br><small class="mono" style="color:var(--text-muted);">${esc(w.phone || '')}</small></td>
+          <td>${esc(w.platform || '—')}<br><small class="mono" style="color:var(--text-muted);">${esc(w.partner_id || '—')}</small></td>
+          <td>${statusBadge(w.verification_status || (w.company_verified ? 'VERIFIED' : 'PENDING'))}</td>
+          <td class="mono">${w.avg_monthly_earnings ? fmtINR(w.avg_monthly_earnings) : '—'}</td>
+          <td>${esc(w.work_months != null ? w.work_months + ' mo' : '—')}</td>
+          <td>${esc(w.application_count || 0)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDocuments() {
+      const st = document.getElementById('docStatusFilter').value;
+      const rows = STATE.documents.filter(d => !st || String(d.verification_status || '').toUpperCase() === st);
+      const tbody = document.getElementById('docsTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No uploaded earnings statements found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(d => `
+        <tr>
+          <td class="mono">#DOC-${esc(d.id)}</td>
+          <td>
+            <strong>${esc(d.applicant_name || d.worker_name || 'Worker')}</strong><br>
+            ${d.application_id ? `<a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(d.application_id)}&tab=documents">#APP-${esc(d.application_id)}</a>` : '<span style="color:var(--text-muted);">No linked app</span>'}
+          </td>
+          <td>${esc(d.file_name || 'statement.pdf')}<br><small style="color:var(--text-muted);">${esc(d.platform || 'Platform')} · ${esc(d.earnings_period_label || d.earnings_period || 'Period N/A')}</small></td>
+          <td class="mono">Gross: ${fmtINR(d.gross_amount || 0)}<br>Net: ${fmtINR(d.net_amount || 0)}</td>
+          <td>${d.is_scanned_or_unreadable ? '<span class="badge badge-danger">Scanned / Low Text</span>' : '<span class="badge badge-teal">Text Extracted</span>'}</td>
+          <td>${statusBadge(d.verification_status)}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a class="btn btn-outline btn-sm" href="/api/nbfc/statement-file?id=${encodeURIComponent(d.id)}" target="_blank" rel="noopener">Open PDF</a>
+            ${d.application_id ? `<a class="btn btn-primary btn-sm" href="/nbfc_application.html?id=${encodeURIComponent(d.application_id)}&tab=documents">Review</a>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderIncomeAssessments() {
+      const tbody = document.getElementById('incomeTableBody');
+      if (!STATE.applications.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No assessments available yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.applications.map(a => `
+        <tr>
+          <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}&tab=assessment">#APP-${esc(a.id)}</a></td>
+          <td><strong>${esc(a.applicant_name || '—')}</strong></td>
+          <td>${esc(a.platform || '—')}</td>
+          <td class="mono"><strong>${esc(a.ai_credit_score || '—')}</strong> / 900</td>
+          <td>${esc(a.risk_tier || 'Unrated')}</td>
+          <td class="mono" style="color:var(--teal-700); font-weight:700;">${a.predicted_net_income ? fmtINR(a.predicted_net_income) : 'Not Computed'}</td>
+          <td class="mono" style="font-size:12px;">${esc(a.ml_model_version || 'smartrepay-rf-income')}</td>
+          <td><a class="btn btn-outline btn-sm" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}&tab=assessment">Inspect Assessment</a></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRepayments() {
+      const tbody = document.getElementById('repaymentTableBody');
+      const eligible = STATE.applications.filter(a => ['APPROVED', 'DISBURSED', 'ACTIVE', 'CLOSED'].includes(String(a.status || '').toUpperCase()));
+      if (!eligible.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No approved or active loan servicing accounts yet.</td></tr>';
+        return;
+      }
+      const mandates = (STATE.adaptiveRepayments && STATE.adaptiveRepayments.mandates) || [];
+      tbody.innerHTML = eligible.map(a => {
+        const st = String(a.status || '').toUpperCase();
+        const curDue = a.current_repayment_amount != null ? a.current_repayment_amount : (a.max_collection_amount || 0);
+        const remBal = a.remaining_balance != null ? a.remaining_balance : Math.max(0, Number(a.approved_amount || a.requested_amount || 0) - Number(a.amount_repaid || 0));
+        const mForLoan = mandates.find(m => Number(m.loan_application_id) === Number(a.id));
+        const isSimActive = mForLoan && String(mForLoan.provider_name || '').toUpperCase() === 'LOCAL_PAYMENT_SIMULATOR' && String(mForLoan.status || '').toUpperCase() === 'ACTIVE';
+        const isPayuActive = mForLoan && String(mForLoan.provider_name || '').toUpperCase() === 'PAYU_UPI_AUTOPAY' && String(mForLoan.status || '').toUpperCase() === 'ACTIVE';
+        const autopayBtn = isSimActive
+          ? `<button class="btn btn-primary btn-sm" type="button" onclick="sendSimPdn(${Number(a.id)})">Send Adaptive PDN (Sim)</button>`
+          : (isPayuActive ? `<button class="btn btn-primary btn-sm" type="button" onclick="sendPayuPdn(${Number(a.id)})">Send Adaptive PDN</button>` : '');
+        return `
+          <tr>
+            <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}&tab=repayment">#APP-${esc(a.id)}</a></td>
+            <td><strong>${esc(a.applicant_name || '—')}</strong><br><small style="color:var(--text-muted);">${esc(a.platform || '—')}</small></td>
+            <td class="mono">${fmtINR(a.approved_amount || a.requested_amount)}<br><small style="color:var(--text-muted);">Bal: ${fmtINR(remBal)}</small></td>
+            <td class="mono"><strong>${fmtINR(curDue)}</strong>${a.hardship_status && a.hardship_status !== 'NONE' ? `<br><span class="badge badge-info">${esc(a.hardship_status)}</span>` : ''}</td>
+            <td class="mono">${fmtINR(a.amount_repaid || 0)}</td>
+            <td>${statusBadge(st)}${mForLoan ? `<br><small class="mono">${esc(mForLoan.provider_name || 'DEMO')}: ${esc(mForLoan.status)}</small>` : '<br><small style="color:var(--text-muted);">No mandate yet</small>'}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${autopayBtn}
+              <a class="btn btn-outline btn-sm" href="/nbfc_application.html?id=${encodeURIComponent(a.id)}&tab=repayment">Inspect History</a>
+              ${st === 'APPROVED' ? `<button class="btn btn-teal btn-sm" type="button" onclick="disburseLoan(${Number(a.id)})">Mark Disbursed (Demo)</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderEarningsMonitoring() {
+      const em = STATE.earningsMonitoring;
+      if (!em) return;
+      const filterVal = document.getElementById('emTrendFilter').value;
+      const rows = (em.worker_trends || []).filter(w => {
+        if (!filterVal) return true;
+        if (filterVal === 'HARDSHIP') return w.hardship_status && w.hardship_status !== 'NONE';
+        return w.trend_flag === filterVal;
+      });
+      document.getElementById('emWorkersBody').innerHTML = rows.length
+        ? rows.map(w => {
+            const le = w.latest_earnings;
+            const pe = w.previous_earnings;
+            return `
+              <tr>
+                <td><strong>${esc(w.full_name)}</strong><br><small class="mono" style="color:var(--text-muted);">${esc(w.worker_id_label)} · ${esc(w.phone)}</small></td>
+                <td>${esc(w.platform || '—')}</td>
+                <td class="mono">${le ? `${fmtINR(le.net_earnings)} (${esc(le.period_type)})<br><small>${esc(le.active_days)}d active / ${esc(le.inactive_days)}d off · ${esc(le.payout_status)}</small>` : 'No recent update'}</td>
+                <td class="mono">${pe ? `${fmtINR(pe.net_earnings)} (${esc(pe.activity_date)})` : '—'}</td>
+                <td>${statusBadge(w.trend_flag)}${w.hardship_status && w.hardship_status !== 'NONE' ? `<br><small style="color:var(--info-text);">${esc(w.hardship_status)}</small>` : ''}</td>
+                <td class="mono">${w.active_loan_id ? `#APP-${esc(w.active_loan_id)} · Due ${fmtINR(w.current_repayment_amount || 0)}` : 'No active loan'}</td>
+                <td>${w.active_loan_id ? `<a class="btn btn-primary btn-sm" href="/nbfc_application.html?id=${encodeURIComponent(w.active_loan_id)}&tab=repayment">Open Dossier</a>` : '—'}</td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="7" class="empty-state">No workers match this monitoring signal filter.</td></tr>';
+
+      const simSel = document.getElementById('nbfcSimWorker');
+      if (simSel && em.worker_trends && !simSel.dataset.loaded) {
+        simSel.innerHTML = em.worker_trends.map(w => `<option value="${esc(w.user_id)}">${esc(w.full_name)} (${esc(w.platform || 'Gig')} · #${esc(w.user_id)})</option>`).join('');
+        simSel.dataset.loaded = '1';
+      }
+
+      const recs = em.records || [];
+      document.getElementById('emRecordsBody').innerHTML = recs.length
+        ? recs.slice(0, 25).map(r => {
+            const inc = Number(r.incentives_amount || 0);
+            const adj = Number(r.adjustments_amount || 0);
+            const subParts = [];
+            if (inc) subParts.push(`+${fmtINR(inc)} inc`);
+            if (adj) subParts.push(`${adj >= 0 ? '+' : ''}${fmtINR(adj)} adj`);
+            const isPending = String(r.verification_status || '').toUpperCase() === 'PENDING_REVIEW';
+            const actionsHtml = isPending
+              ? `<div style="margin-top:4px;display:flex;gap:4px;"><button type="button" class="btn btn-teal btn-sm" onclick="verifyEarningsRecord(${Number(r.id)}, 'VERIFIED')">Verify</button><button type="button" class="btn btn-danger btn-sm" onclick="verifyEarningsRecord(${Number(r.id)}, 'REJECTED')">Reject</button></div>`
+              : '';
+            return `
+            <tr>
+              <td class="mono" style="font-size:12px;">${esc(r.activity_date)}<br><small style="color:var(--text-muted);">${esc(r.period_type)}</small></td>
+              <td><strong>${esc(r.worker_name)}</strong><br><small style="color:var(--text-muted);">${esc(r.platform || 'Gig')}</small></td>
+              <td class="mono"><strong>${fmtINR(r.net_earnings)}</strong>${subParts.length ? `<br><small style="color:var(--text-muted);">${esc(subParts.join(' · '))}</small>` : ''}</td>
+              <td>${statusBadge(r.payout_status)}${r.payout_reference ? `<br><small class="mono" style="color:var(--text-muted);">${esc(r.payout_reference)}</small>` : ''}</td>
+              <td>${provenanceBadge(r.data_source)}<br><small class="mono" style="color:var(--text-muted);">${esc(r.verification_status)}</small>${actionsHtml}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="5" class="empty-state">No earnings updates recorded yet.</td></tr>';
+
+      renderNbfcSyntheticMonitor(em.synthetic_simulation || null);
+    }
+
+    async function verifyEarningsRecord(earningsId, decision) {
+      try {
+        const res = await apiJson('/api/nbfc/verify-earnings', {
+          method: 'POST',
+          body: JSON.stringify({
+            earnings_id: earningsId,
+            decision,
+            review_note: `Reviewed via NBFC Monitoring (${decision})`
+          })
+        });
+        showBanner(res.message || `Earnings #${earningsId} updated.`, 'success');
+        await refreshAllData();
+      } catch (err) {
+        showBanner(err.message || 'Verification update failed', 'error');
+      }
+    }
+
+    function renderPlatformConnections() {
+      const readinessEl = document.getElementById('connReadinessGrid');
+      const tbody = document.getElementById('nbfcConnTableBody');
+      const ready = STATE.connectorReadiness || [];
+      const conns = STATE.platformConnections || [];
+
+      const activeCnt = conns.filter(c => String(c.connection_status || '').toUpperCase().startsWith('CONNECTED')).length;
+      const badgeEl = document.getElementById('badgeConnCount');
+      if (badgeEl) badgeEl.textContent = activeCnt;
+
+      if (readinessEl) {
+        readinessEl.innerHTML = ready.length
+          ? ready.map(r => `
+              <div class="readiness-item">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                  <strong>${esc(r.platform)}</strong>
+                  ${r.live_api_configured ? '<span class="badge badge-teal">Live API Ready</span>' : '<span class="badge badge-neutral">Statement / Sim Fallback</span>'}
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);">Unit: ${esc(r.activity_unit || 'tasks')}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${esc(r.status_summary || '')}</div>
+              </div>`).join('')
+          : '<div class="empty-state">No connector metadata reported.</div>';
+      }
+
+      if (tbody) {
+        tbody.innerHTML = conns.length
+          ? conns.map(c => `
+              <tr>
+                <td><strong>${esc(c.worker_name)}</strong><br><small class="mono" style="color:var(--text-muted);">${esc(c.worker_id_label || '')} · ${esc(c.worker_phone || '')}</small></td>
+                <td><strong>${esc(c.platform)}</strong><br><small class="mono" style="color:var(--text-muted);">${esc(c.partner_id || 'Pending ID')}</small></td>
+                <td>${provenanceBadge(c.auth_mode === 'OAUTH2_LIVE' ? 'LIVE_PLATFORM_API' : (c.auth_mode === 'AUTHORIZED_STATEMENT' ? 'UPLOADED_PDF_NBFC_VERIFIED' : 'SIMULATED_TEST_DATA'))}<br><small class="mono" style="color:var(--text-muted);">${esc(c.auth_mode)}</small></td>
+                <td>${c.consent_granted ? '<span class="badge badge-success">GRANTED</span>' : '<span class="badge badge-neutral">REVOKED</span>'}</td>
+                <td>${statusBadge(c.connection_status)}</td>
+                <td style="font-size:12px;">
+                  <div><strong>${esc(c.last_sync_status || 'NEVER_SYNCED')}</strong></div>
+                  <div class="mono" style="color:var(--text-muted);">${esc(c.last_sync_at || 'Not synced yet')}</div>
+                  ${c.last_error_message ? `<div style="color:var(--warning-text);margin-top:2px;">${esc(c.last_error_message)}</div>` : ''}
+                </td>
+              </tr>`).join('')
+          : '<tr><td colspan="6" class="empty-state">No worker platform connections registered yet.</td></tr>';
+      }
+    }
+
+    async function loadPlatformConnections() {
+      const data = await apiJson('/api/nbfc/platform-connections');
+      STATE.platformConnections = data.connections || [];
+      STATE.connectorReadiness = data.connector_readiness || [];
+      renderPlatformConnections();
+    }
+
+    function renderAdaptiveRepayments() {
+      const ar = STATE.adaptiveRepayments;
+      if (!ar) return;
+      const adjs = ar.adjustments || [];
+      const hards = ar.hardship_cases || [];
+      const txs = ar.transactions || [];
+      const scheds = ar.upcoming_schedules || [];
+
+      document.getElementById('arTotalAdj').textContent = adjs.length;
+      document.getElementById('arHardshipCnt').textContent = hards.length;
+      document.getElementById('badgeHardship').textContent = hards.length;
+      const expected = scheds.reduce((acc, r) => acc + Number(r.recommended_amount || 0), 0);
+      const collected = txs.reduce((acc, r) => acc + Number(r.collected_amount || 0), 0);
+      const failed = txs.filter(t => String(t.status || '').toUpperCase().includes('FAILED')).length;
+      document.getElementById('arExpVsCol').textContent = `${fmtINR(expected)} / ${fmtINR(collected)}`;
+      document.getElementById('arFailedCnt').textContent = failed;
+
+      document.getElementById('arHardshipBody').innerHTML = hards.length
+        ? hards.map(h => `
+            <tr>
+              <td class="mono"><a class="app-link" href="/nbfc_application.html?id=${encodeURIComponent(h.loan_application_id)}&tab=repayment">#APP-${esc(h.loan_application_id)}</a></td>
+              <td><strong>${esc(h.applicant_name)}</strong></td>
+              <td>${esc(h.platform)}</td>
+              <td>${statusBadge(h.hardship_status)}</td>
+              <td class="mono">${fmtINR(h.previous_repayment_amount || 0)} → ${fmtINR(h.current_repayment_amount || 0)}</td>
+              <td class="mono">${fmtINR(h.remaining_balance || 0)}</td>
+              <td style="font-size:12.5px;">${esc(h.last_adjustment_reason || '')}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="7" class="empty-state">No active hardship or zero-income deferrals.</td></tr>';
+
+      const alo = ar.active_loans_overview || [];
+      const matrixBody = document.getElementById('nbfcAlgo3MatrixBody');
+      if (matrixBody) {
+        matrixBody.innerHTML = alo.length
+          ? alo.map(l => {
+              const adj = l.latest_adjustment;
+              let bkd = {};
+              if (adj && adj.calculation_breakdown_json) {
+                try { bkd = JSON.parse(adj.calculation_breakdown_json); } catch (_) {}
+              }
+              const ratePct = Number(bkd.applied_rate_pct || l.collection_rate_pct || 10);
+              const cycCap = Number(bkd.max_cycle_cap || l.max_collection_amount || 600);
+              const affPct = Number(l.affordability_cap_pct || 25);
+              const affCap = bkd.monthly_afford_weekly_cap != null ? fmtINR(bkd.monthly_afford_weekly_cap) : `${affPct}% policy`;
+              const wkEq = bkd.weekly_equivalent_income != null ? Number(bkd.weekly_equivalent_income) : null;
+              const rawCap = bkd.raw_capacity != null ? Number(bkd.raw_capacity) : null;
+              const curDue = Number(l.current_repayment_amount != null ? l.current_repayment_amount : cycCap);
+              const prevDue = Number(l.previous_repayment_amount != null ? l.previous_repayment_amount : curDue);
+              const remBal = Number(l.remaining_balance != null ? l.remaining_balance : Math.max(0, Number(l.approved_amount || l.requested_amount || 0) - Number(l.amount_repaid || 0)));
+              const formula = wkEq != null
+                ? `min(${fmtINR(wkEq)} × ${ratePct}% = ${fmtINR(rawCap)}, Cap ${fmtINR(cycCap)}, Aff ${affCap}, Bal ${fmtINR(remBal)})`
+                : `Baseline Cap ${fmtINR(cycCap)} (Bal ${fmtINR(remBal)})`;
+              const col = l.latest_collection_request;
+              const tx = l.latest_transaction;
+              const colEnv = col ? String(col.environment_mode || 'DEMO').toUpperCase() : '';
+              const txEnv = tx ? String(tx.environment_mode || 'DEMO').toUpperCase() : '';
+              return `
+                <tr>
+                  <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(l.id)}&tab=repayment">#APP-${esc(l.id)}</a><br><strong>${esc(l.applicant_name)}</strong><br><small>${esc(l.platform || '—')}</small></td>
+                  <td class="mono">${adj ? `<strong>${fmtINR(adj.earnings_amount || 0)}</strong><br><small>${esc(adj.trigger_period_type || 'CYCLE')} · ${esc(adj.trigger_data_source || 'VERIFIED')}</small>` : '<span style="color:var(--text-muted);">No verified earnings adjustment yet</span>'}</td>
+                  <td style="font-size:12px;">Rate: <strong>${esc(ratePct)}%</strong><br>Affordability: <strong>${esc(affCap)}</strong><br>Cycle Cap: <strong>${fmtINR(cycCap)}</strong></td>
+                  <td style="font-size:12px;"><div class="mono">${esc(formula)}</div><div class="mono" style="margin-top:3px;">${fmtINR(prevDue)} → <strong>${fmtINR(curDue)}</strong> ${adj ? statusBadge(adj.adjustment_type) : '<span class="badge badge-neutral">BASELINE SCHEDULE</span>'}</div><small style="color:var(--text-muted);">${esc((adj && adj.adjustment_reason) || l.last_adjustment_reason || 'Baseline schedule (initial cap — not an earnings-based adjustment)')}</small></td>
+                  <td class="mono"><strong>${fmtINR(remBal)}</strong><br><small>Repaid: ${fmtINR(l.amount_repaid || 0)}</small></td>
+                  <td style="font-size:12px;">PDN: ${col ? `${statusBadge(col.pdn_status)}${colEnv === 'SIMULATED' ? ' <span class="badge badge-warning">SIMULATED</span>' : ''}` : 'None'}<br>Pay: ${tx ? `${statusBadge(tx.status)}${txEnv === 'SIMULATED' ? ' <span class="badge badge-warning">SIMULATED</span>' : ''}` : 'Pending'}</td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="6" class="empty-state">No active or approved loans found.</td></tr>';
+      }
+
+      document.getElementById('arAdjustmentsBody').innerHTML = adjs.length
+        ? adjs.slice(0, 40).map(a => `
+            <tr>
+              <td class="mono" style="font-size:12px;">${esc(a.created_at)}</td>
+              <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(a.loan_application_id)}&tab=repayment">#APP-${esc(a.loan_application_id)}</a><br><small>${esc(a.worker_name)}</small></td>
+              <td class="mono">${fmtINR(a.earnings_amount)} (${esc(a.trigger_period_type || '')})</td>
+              <td class="mono">${fmtINR(a.previous_amount)} → <strong>${fmtINR(a.revised_amount)}</strong></td>
+              <td>${statusBadge(a.adjustment_type)}</td>
+              <td style="font-size:12.5px;">${esc(a.adjustment_reason)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="empty-state">No adaptive recalculations logged yet.</td></tr>';
+
+      // Render PayU UPI Autopay & Settlement Console
+      const readiness = ar.provider_readiness || {};
+      const mBadge = document.getElementById('nbfcPayuModeBadge');
+      const mNote = document.getElementById('nbfcPayuReadinessNote');
+      if (mBadge) {
+        if (readiness.mode === 'LIVE') {
+          mBadge.className = 'badge badge-warning';
+          mBadge.textContent = 'LIVE MODE';
+        } else if (!readiness.ready && readiness.simulator_available) {
+          mBadge.className = 'badge badge-warning';
+          mBadge.textContent = 'LOCAL SIMULATOR (SIMULATED)';
+        } else {
+          mBadge.className = 'badge badge-info';
+          mBadge.textContent = 'TEST / SANDBOX';
+        }
+      }
+      if (mNote) {
+        mNote.innerHTML = readiness.ready
+          ? `<strong>PayU ${esc(readiness.mode || 'SANDBOX')} Connected:</strong> ${esc(readiness.status_note || '')} Capture status updates immediately on debit; NBFC bank settlement (UTR) updates separately.`
+          : `<strong>Local Payment Simulator Active (SIMULATED — No External Provider Needed):</strong> PayU Sandbox is currently unavailable because merchant test credentials have not been configured. Please use the Local Payment Simulator for this demonstration.`;
+      }
+      const syncSettleEl = document.getElementById('nbfcSyncSettlementsBtn');
+      if (syncSettleEl) {
+        syncSettleEl.style.display = readiness.ready ? 'inline-flex' : 'none';
+      }
+
+      const mandates = ar.mandates || [];
+      const colReqs = ar.collection_requests || [];
+      const loansByApp = new Map((STATE.loans || []).map(l => [Number(l.id), l]));
+      const mandateByApp = new Map(mandates.map(m => [Number(m.loan_application_id), m]));
+      const txByColId = new Map();
+      const txByApp = new Map();
+      txs.forEach(t => {
+        if (t.collection_request_id) txByColId.set(Number(t.collection_request_id), t);
+        if (!txByApp.has(Number(t.loan_application_id)) && String(t.status || '').toUpperCase() !== 'DISBURSEMENT_CREDITED') {
+          txByApp.set(Number(t.loan_application_id), t);
+        }
+      });
+
+      const monitorBody = document.getElementById('nbfcServicingMonitorBody');
+      if (monitorBody) {
+        const monitorRows = colReqs.length
+          ? colReqs.map(c => {
+              const mObj = mandateByApp.get(Number(c.loan_application_id)) || {};
+              const lObj = loansByApp.get(Number(c.loan_application_id)) || {};
+              const tObj = txByColId.get(Number(c.id)) || txByApp.get(Number(c.loan_application_id)) || {};
+              const workerId = mObj.worker_id_label || lObj.worker_id_label || (c.user_id ? `WKR-${String(c.user_id).padStart(4, '0')}` : '—');
+              const remBal = mObj.remaining_balance != null ? mObj.remaining_balance : (lObj.remaining_balance != null ? lObj.remaining_balance : 0);
+              const txRef = c.provider_payment_id || c.debit_txnid || tObj.provider_payment_id || tObj.merchant_txnid || c.pdn_request_id || '—';
+              const settleSt = tObj.settlement_status || 'PENDING_SETTLEMENT';
+              return `
+                <tr>
+                  <td class="mono">${esc(workerId)}<br><small style="color:var(--text-muted);font-family:inherit;">${esc(c.worker_name || mObj.worker_name || '')}</small></td>
+                  <td class="mono"><a class="app-link" href="/nbfc_application.html?id=${encodeURIComponent(c.loan_application_id)}&tab=repayment">#APP-${esc(c.loan_application_id)}</a></td>
+                  <td>${statusBadge(mObj.status || 'ACTIVE')}</td>
+                  <td class="mono"><strong>${fmtINR(c.requested_amount || 0)}</strong></td>
+                  <td class="mono">${esc(c.pdn_scheduled_debit_date || c.cycle_date || '—')}</td>
+                  <td>${statusBadge(c.pdn_status || 'PENDING')}</td>
+                  <td>${statusBadge(c.debit_status || 'PENDING')}</td>
+                  <td class="mono" style="font-size:11.5px;">${esc(txRef)}</td>
+                  <td>${statusBadge(settleSt)}${tObj.settlement_reference ? `<br><small class="mono">UTR: ${esc(tObj.settlement_reference)}</small>` : ''}</td>
+                  <td class="mono"><strong>${fmtINR(remBal)}</strong></td>
+                </tr>`;
+            })
+          : mandates.map(m => {
+              const lObj = loansByApp.get(Number(m.loan_application_id)) || {};
+              const workerId = m.worker_id_label || lObj.worker_id_label || (m.user_id ? `WKR-${String(m.user_id).padStart(4, '0')}` : '—');
+              return `
+                <tr>
+                  <td class="mono">${esc(workerId)}<br><small style="color:var(--text-muted);font-family:inherit;">${esc(m.worker_name || '')}</small></td>
+                  <td class="mono"><a class="app-link" href="/nbfc_application.html?id=${encodeURIComponent(m.loan_application_id)}&tab=repayment">#APP-${esc(m.loan_application_id)}</a></td>
+                  <td>${statusBadge(m.status)}</td>
+                  <td class="mono"><strong>${fmtINR(m.current_repayment_amount || 0)}</strong></td>
+                  <td class="mono">${esc((lObj && lObj.next_due_date) || 'Awaiting PDN')}</td>
+                  <td><span class="badge badge-neutral">NO PDN YET</span></td>
+                  <td><span class="badge badge-neutral">IDLE</span></td>
+                  <td class="mono" style="font-size:11.5px;">${esc(m.provider_mandate_id || m.provider_txnid || '—')}</td>
+                  <td><span class="badge badge-neutral">NOT_APPLICABLE</span></td>
+                  <td class="mono"><strong>${fmtINR(m.remaining_balance || 0)}</strong></td>
+                </tr>`;
+            });
+        monitorBody.innerHTML = monitorRows.length
+          ? monitorRows.join('')
+          : '<tr><td colspan="10" class="empty-state">No UPI Autopay servicing records yet.</td></tr>';
+      }
+      const mandatesBody = document.getElementById('nbfcMandatesBody');
+      if (mandatesBody) {
+        mandatesBody.innerHTML = mandates.length
+          ? mandates.map(m => {
+              const env = String(m.environment_mode || 'DEMO').toUpperCase();
+              const envBadge = env === 'SIMULATED'
+                ? '<span class="badge badge-warning">SIMULATED · NO REAL MONEY</span>'
+                : (env === 'SANDBOX' ? '<span class="badge badge-info">TEST / SANDBOX</span>' : (env === 'LIVE' ? '<span class="badge badge-warning">LIVE</span>' : '<span class="badge badge-neutral">DEMO ONLY</span>'));
+              const prov = String(m.provider_name || '').toUpperCase();
+              const st = String(m.status || '').toUpperCase();
+              const isPayu = prov === 'PAYU_UPI_AUTOPAY';
+              const isSim = prov === 'LOCAL_PAYMENT_SIMULATOR';
+              let acts = '<span style="font-size:11.5px;color:var(--text-muted);">Legacy demo mandate</span>';
+              if (isSim) {
+                acts = `${st === 'ACTIVE' ? `<button class="btn btn-primary btn-sm" type="button" onclick="sendSimPdn(${Number(m.loan_application_id)})">Send Adaptive PDN (Sim)</button>` : ''}
+                   ${st === 'ACTIVE' ? `<button class="btn btn-outline btn-sm" type="button" onclick="simMandateAction(${Number(m.loan_application_id)}, 'PAUSE')">Pause</button>` : ''}
+                   ${st === 'PAUSED' ? `<button class="btn btn-teal btn-sm" type="button" onclick="simMandateAction(${Number(m.loan_application_id)}, 'RESUME')">Resume</button>` : ''}
+                   <button class="btn btn-outline btn-sm" type="button" onclick="simMandateAction(${Number(m.loan_application_id)}, 'SYNC')">Sync</button>
+                   ${st !== 'REVOKED' ? `<button class="btn btn-danger btn-sm" type="button" onclick="simMandateAction(${Number(m.loan_application_id)}, 'REVOKE')">Revoke</button>` : ''}`;
+              } else if (isPayu) {
+                acts = readiness.ready
+                  ? `<button class="btn btn-primary btn-sm" type="button" onclick="sendPayuPdn(${Number(m.loan_application_id)})">Send Adaptive PDN</button>
+                     <button class="btn btn-outline btn-sm" type="button" onclick="syncNbfcMandate(${Number(m.loan_application_id)})">Sync</button>
+                     ${st === 'ACTIVE' ? `<button class="btn btn-danger btn-sm" type="button" onclick="revokeNbfcMandate(${Number(m.loan_application_id)})">Revoke</button>` : ''}`
+                  : `<span class="badge badge-neutral" title="PayU Sandbox credentials are not configured on this server">PayU Keys Not Configured</span>`;
+              }
+              return `
+              <tr>
+                <td><a class="app-link mono" href="/nbfc_application.html?id=${encodeURIComponent(m.loan_application_id)}&tab=repayment">#APP-${esc(m.loan_application_id)}</a><br><strong>${esc(m.worker_name || '—')}</strong></td>
+                <td>${envBadge}<br><small class="mono">${esc(m.provider_name || 'DEMO')}</small></td>
+                <td>${statusBadge(m.status)}<br><small class="mono">${esc(m.provider_mandate_id || m.provider_txnid || m.provider_reference || '—')}</small></td>
+                <td style="font-size:12px;">Rate: <strong>${esc(m.collection_rate_pct || 10)}%</strong> · Cap: <strong>${fmtINR(m.max_debit_per_cycle || 0)}</strong><br><small>${esc(m.valid_from || '—')} → ${esc(m.valid_until || '—')}</small></td>
+                <td class="mono">Bal: ${fmtINR(m.remaining_balance || 0)}<br><small>Due: ${fmtINR(m.current_repayment_amount || 0)}</small></td>
+                <td style="display:flex;gap:5px;flex-wrap:wrap;">${acts}</td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="6" class="empty-state">No mandates registered yet.</td></tr>';
+      }
+
+      const colReqsBody = document.getElementById('nbfcColReqsBody');
+      if (colReqsBody) {
+        colReqsBody.innerHTML = colReqs.length
+          ? colReqs.map(c => {
+              const cEnv = String(c.environment_mode || 'DEMO').toUpperCase();
+              const cBadgeCls = cEnv === 'LIVE' ? 'badge-warning' : (cEnv === 'SIMULATED' ? 'badge-warning' : 'badge-info');
+              const cBadgeLbl = cEnv === 'LIVE' ? 'LIVE' : (cEnv === 'SIMULATED' ? 'SIMULATED' : 'TEST / ' + cEnv);
+              const isSimCol = String(c.provider_name || '').toUpperCase() === 'LOCAL_PAYMENT_SIMULATOR';
+              const canExec = String(c.pdn_status || '').toUpperCase() === 'PDN_SENT' && !['CAPTURED', 'DEFERRED', 'EXPIRED'].includes(String(c.debit_status || '').toUpperCase());
+              let execBtn = '';
+              if (canExec && isSimCol) {
+                execBtn = `<div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap;">
+                  <button class="btn btn-teal btn-sm" type="button" onclick="executeSimDebit(${Number(c.id)}, 'CAPTURED')">Sim Success</button>
+                  <button class="btn btn-outline btn-sm" type="button" onclick="executeSimDebit(${Number(c.id)}, 'PENDING')">Sim Pending</button>
+                  <button class="btn btn-danger btn-sm" type="button" onclick="executeSimDebit(${Number(c.id)}, 'FAILED')">Sim Fail</button>
+                </div>`;
+              } else if (canExec) {
+                execBtn = `<div style="margin-top:4px;"><button class="btn btn-teal btn-sm" type="button" onclick="executePayuDebit(${Number(c.id)})">Execute Debit</button></div>`;
+              }
+              return `
+              <tr>
+                <td class="mono">#APP-${esc(c.loan_application_id)}<br><small>${esc(c.cycle_date)} · ${esc(c.worker_name || '')}${c.mandate_seq_no ? ` · Seq #${c.mandate_seq_no}` : ''}</small></td>
+                <td><span class="badge ${cBadgeCls}">${esc(cBadgeLbl)}</span></td>
+                <td class="mono"><strong>${fmtINR(c.requested_amount)}</strong></td>
+                <td>${statusBadge(c.pdn_status)}<br><small class="mono">${esc(c.pdn_scheduled_debit_date || '—')}</small></td>
+                <td>${statusBadge(c.debit_status)}${c.failure_reason ? `<br><small style="color:var(--danger-text);">${esc(c.failure_reason)}</small>` : ''}</td>
+                <td><small class="mono">${esc(c.provider_payment_id || c.debit_txnid || c.pdn_request_id || '—')}</small>${c.invoice_display_number ? `<br><small class="mono">${esc(c.invoice_display_number)}</small>` : ''}${execBtn}</td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="6" class="empty-state">No pre-debit notices or collection requests queued yet.</td></tr>';
+      }
+
+      const ledgerBody = document.getElementById('nbfcRepayLedgerBody');
+      if (ledgerBody) {
+        ledgerBody.innerHTML = txs.length
+          ? txs.slice(0, 60).map(t => {
+              const env = String(t.environment_mode || 'DEMO').toUpperCase();
+              const envBadge = env === 'SIMULATED'
+                ? '<span class="badge badge-warning">SIMULATED</span>'
+                : (env === 'SANDBOX' ? '<span class="badge badge-info">TEST</span>' : (env === 'LIVE' ? '<span class="badge badge-warning">LIVE</span>' : '<span class="badge badge-neutral">DEMO</span>'));
+              const settleCell = `${statusBadge(t.settlement_status || 'NOT_APPLICABLE')}${t.settlement_reference ? `<br><small class="mono">UTR: ${esc(t.settlement_reference)}</small>` : ''}`;
+              return `
+              <tr>
+                <td class="mono">#APP-${esc(t.loan_application_id)}<br><small>${esc(t.cycle_date)} · ${esc(t.worker_name || '')}</small></td>
+                <td>${envBadge}</td>
+                <td class="mono" style="font-size:11.5px;">${esc(t.provider_payment_id || t.merchant_txnid || t.transaction_reference || '—')}</td>
+                <td class="mono">${fmtINR(t.calculated_amount || 0)} / <strong>${fmtINR(t.collected_amount || 0)}</strong></td>
+                <td>${statusBadge(t.status)}</td>
+                <td>${settleCell}</td>
+                <td style="font-size:12px;">${esc(t.note || '')}</td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="7" class="empty-state">No repayment transactions recorded yet.</td></tr>';
+      }
+    }
+
+    async function sendPayuPdn(appId) {
+      try {
+        const res = await apiJson('/api/repayment/autopay/send-pdn', {
+          method: 'POST',
+          body: JSON.stringify({ loan_application_id: appId })
+        });
+        showBanner(res.message || 'Pre-debit step processed.', res.success ? 'success' : 'warning');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Failed sending PDN', 'error'); }
+    }
+
+    async function executePayuDebit(collectionRequestId) {
+      const overrideWait = confirm('Execute PayU Sandbox debit now? Click OK to allow SANDBOX immediate execution override if the 48-hour weekly pre-debit window has not elapsed.');
+      try {
+        const res = await apiJson('/api/repayment/autopay/execute-debit', {
+          method: 'POST',
+          body: JSON.stringify({ collection_request_id: collectionRequestId, override_sandbox_wait: overrideWait })
+        });
+        showBanner(`Debit recorded (${res.transaction && res.transaction.status}). Balance: ${fmtINR(res.remaining_balance)}`, 'success');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Debit execution failed', 'error'); }
+    }
+
+    async function syncNbfcMandate(appId) {
+      try {
+        const res = await apiJson('/api/nbfc/mandate-sync', { method: 'POST', body: JSON.stringify({ loan_application_id: appId }) });
+        showBanner(`Mandate synced: ${res.mandate_status}`, 'info');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Mandate sync failed', 'error'); }
+    }
+
+    async function revokeNbfcMandate(appId) {
+      if (!confirm(`Permanently revoke PayU UPI Autopay mandate for #APP-${appId}?`)) return;
+      try {
+        const res = await apiJson('/api/nbfc/mandate-revoke', { method: 'POST', body: JSON.stringify({ loan_application_id: appId, confirm_permanent_revoke: true }) });
+        showBanner(res.message || 'Mandate revoked.', 'warning');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Mandate revoke failed', 'error'); }
+    }
+
+    async function sendSimPdn(appId) {
+      try {
+        const res = await apiJson('/api/simulator/repayment/send-pdn', {
+          method: 'POST',
+          body: JSON.stringify({ loan_application_id: appId })
+        });
+        showBanner(res.message || 'SIMULATED Pre-Debit step processed.', res.success ? 'success' : 'warning');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Failed sending simulated PDN', 'error'); }
+    }
+
+    async function executeSimDebit(collectionRequestId, outcome) {
+      const overrideEl = document.getElementById('nbfcSimOverrideWait');
+      const overrideWait = overrideEl ? Boolean(overrideEl.checked) : true;
+      try {
+        const res = await apiJson('/api/simulator/repayment/execute-debit', {
+          method: 'POST',
+          body: JSON.stringify({
+            collection_request_id: collectionRequestId,
+            simulated_outcome: outcome,
+            override_simulator_wait: overrideWait
+          })
+        });
+        const txStatus = res.transaction && res.transaction.status ? res.transaction.status : outcome;
+        showBanner(`SIMULATED debit recorded (${txStatus}). Remaining balance: ${fmtINR(res.remaining_balance || 0)}`, outcome === 'FAILED' ? 'warning' : 'success');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Simulated debit failed', 'error'); }
+    }
+
+    async function simMandateAction(appId, action) {
+      if (action === 'REVOKE' && !confirm(`Permanently revoke SIMULATED UPI Autopay mandate for #APP-${appId}?`)) return;
+      try {
+        const body = { loan_application_id: appId, action };
+        if (action === 'REVOKE') body.confirm_permanent_revoke = true;
+        const res = await apiJson('/api/simulator/autopay/mandate-action', {
+          method: 'POST',
+          body: JSON.stringify(body)
+        });
+        showBanner(res.message || `SIMULATED mandate status: ${res.mandate_status}`, action === 'REVOKE' ? 'warning' : 'info');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Simulated mandate action failed', 'error'); }
+    }
+
+    const settleSimBtn = document.getElementById('nbfcSettleSimulatedBtn');
+    if (settleSimBtn) {
+      settleSimBtn.addEventListener('click', async () => {
+        try {
+          const res = await apiJson('/api/simulator/repayment/settle', { method: 'POST', body: JSON.stringify({}) });
+          showBanner(res.message || `Settled ${res.updated_count || 0} SIMULATED transaction(s).`, 'success');
+          await refreshAllData();
+        } catch (err) { showBanner(err.message || 'Simulated settlement failed', 'error'); }
+      });
+    }
+
+    const syncSettleBtn = document.getElementById('nbfcSyncSettlementsBtn');
+    if (syncSettleBtn) {
+      syncSettleBtn.addEventListener('click', async () => {
+        try {
+          const todayIso = new Date().toISOString().slice(0, 10);
+          const res = await apiJson('/api/nbfc/repayment/sync-settlements', {
+            method: 'POST',
+            body: JSON.stringify({ date_from: todayIso, date_to: todayIso })
+          });
+          showBanner(`Settlement sync (${res.mode}): updated ${res.updated_count || 0} transaction(s).`, 'success');
+          await refreshAllData();
+        } catch (err) { showBanner(err.message || 'Settlement sync failed', 'error'); }
+      });
+    }
+
+    async function loadEarningsMonitoring() {
+      const data = await apiJson('/api/nbfc/earnings-monitoring');
+      STATE.earningsMonitoring = data;
+      renderEarningsMonitoring();
+    }
+
+    async function loadAdaptiveRepayments() {
+      const data = await apiJson('/api/nbfc/adaptive-repayments');
+      STATE.adaptiveRepayments = data;
+      renderAdaptiveRepayments();
+    }
+
+    async function disburseLoan(appId) {
+      if (!confirm(`Confirm demo disbursement for Application #APP-${appId}?`)) return;
+      try {
+        await apiJson('/api/nbfc/disburse', { method: 'POST', body: JSON.stringify({ application_id: appId }) });
+        showBanner(`Application #APP-${appId} marked as DISBURSED.`, 'success');
+        await refreshAllData();
+      } catch (err) {
+        showBanner(err.message || 'Disbursement failed', 'error');
+      }
+    }
+
+    function renderNotifications() {
+      const listEl = document.getElementById('notificationsList');
+      const ddList = document.getElementById('notifDropdownList');
+      const items = STATE.notifications || [];
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty-state">No NBFC notifications recorded yet. Live worker submissions will appear here automatically.</div>';
+        ddList.innerHTML = '<div class="empty-state">No notifications yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(n => `
+        <div style="padding: 14px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: ${n.is_read ? '#FFFFFF' : '#F0FDFA'}; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <strong>${esc(n.title || 'Notification')}</strong>
+              ${n.is_read ? '<span class="badge badge-neutral">Read</span>' : '<span class="badge badge-teal">New</span>'}
+            </div>
+            <div style="color:var(--text-secondary); font-size:13.5px;">${esc(n.message || '')}</div>
+            <div style="color:var(--text-muted); font-size:11.5px; margin-top:4px;">${esc(n.created_at || '')}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            ${n.application_id ? `<a class="btn btn-primary btn-sm" href="/nbfc_application.html?id=${encodeURIComponent(n.application_id)}">Open #APP-${esc(n.application_id)}</a>` : ''}
+            ${!n.is_read ? `<button class="btn btn-outline btn-sm" type="button" onclick="markNotificationRead(${Number(n.id)})">Mark Read</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      ddList.innerHTML = items.slice(0, 6).map(n => `
+        <div class="notif-dd-item ${n.is_read ? '' : 'unread'}" onclick="${n.application_id ? `window.location.href='/nbfc_application.html?id=${encodeURIComponent(n.application_id)}'` : `showSection('notifications')`}">
+          <div style="font-weight:600; font-size:12.5px;">${esc(n.title || 'Alert')}</div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${esc(n.message || '')}</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">${esc(n.created_at || '')}</div>
+        </div>
+      `).join('');
+    }
+
+    async function markNotificationRead(id) {
+      try {
+        await apiJson('/api/nbfc/notifications/read', {
+          method: 'POST',
+          body: JSON.stringify(id ? { notification_id: id } : {})
+        });
+        await loadNotifications();
+      } catch (err) {
+        showBanner(err.message || 'Failed to update notifications', 'error');
+      }
+    }
+
+    function renderAnalyticsCharts() {
+      const an = STATE.analytics;
+      if (!an) return;
+      const rep = an.repayment_summary || {};
+      const approvedTotal = Number(rep.approved_total ?? rep.total_sanctioned ?? 0);
+      const repaidTotal = Number(rep.repaid_total ?? rep.total_repaid ?? 0);
+      const balanceTotal = Number(rep.total_remaining ?? Math.max(0, approvedTotal - repaidTotal));
+      document.getElementById('anApprovedTotal').textContent = fmtINR(approvedTotal);
+      document.getElementById('anRepaidTotal').textContent = fmtINR(repaidTotal);
+      document.getElementById('anBalanceTotal').textContent = fmtINR(balanceTotal);
+      document.getElementById('anActiveCount').textContent = Number(rep.active_count || 0);
+
+      if (typeof Chart === 'undefined') return;
+
+      const platCanvas = document.getElementById('anPlatformChart');
+      const platRows = an.by_platform || [];
+      if (platCanvas) {
+        if (STATE.charts.anPlatform) STATE.charts.anPlatform.destroy();
+        STATE.charts.anPlatform = new Chart(platCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: platRows.length ? platRows.map(r => r.platform || 'Other') : ['No Data'],
+            datasets: [{
+              label: 'Applications',
+              data: platRows.length ? platRows.map(r => Number(r.count || 0)) : [0],
+              backgroundColor: '#0F766E',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+
+      const monthCanvas = document.getElementById('anMonthlyChart');
+      const monthRows = an.monthly || [];
+      if (monthCanvas) {
+        if (STATE.charts.anMonthly) STATE.charts.anMonthly.destroy();
+        STATE.charts.anMonthly = new Chart(monthCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: monthRows.length ? monthRows.map(r => r.month || 'N/A') : ['No Data'],
+            datasets: [{
+              label: 'Requested Amount (₹)',
+              data: monthRows.length ? monthRows.map(r => Number(r.total_requested || 0)) : [0],
+              borderColor: '#0F766E',
+              backgroundColor: 'rgba(15, 118, 110, 0.12)',
+              fill: true,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
+
+    async function loadPortfolio() {
+      const data = await apiJson('/api/nbfc/portfolio');
+      STATE.portfolio = data;
+      renderPortfolio();
+    }
+
+    async function loadApplications() {
+      const data = await apiJson('/api/nbfc/applications');
+      STATE.applications = data.applications || [];
+      renderApplications();
+      renderIncomeAssessments();
+      renderRepayments();
+    }
+
+    async function loadWorkers() {
+      const data = await apiJson('/api/nbfc/workers');
+      STATE.workers = data.workers || [];
+      renderWorkers();
+    }
+
+    async function loadDocuments() {
+      const data = await apiJson('/api/nbfc/documents');
+      STATE.documents = data.documents || [];
+      renderDocuments();
+    }
+
+    async function loadNotifications() {
+      const data = await apiJson('/api/nbfc/notifications');
+      STATE.notifications = data.notifications || [];
+      updateNotificationBadges(data.unread_count || 0);
+      renderNotifications();
+    }
+
+    async function loadAnalytics() {
+      const data = await apiJson('/api/nbfc/analytics');
+      STATE.analytics = data;
+      if (document.getElementById('sec-analytics').classList.contains('active')) {
+        renderAnalyticsCharts();
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        const data = await apiJson('/api/nbfc/settings');
+        const s = data.settings || {};
+        STATE.settings = s;
+        document.getElementById('setAffordCap').value = s.affordability_cap_pct != null ? s.affordability_cap_pct : 30;
+        document.getElementById('setCollectionRate').value = s.default_collection_rate_pct != null ? s.default_collection_rate_pct : 15;
+        document.getElementById('setMaxCycleCap').value = s.default_max_cycle_cap != null ? s.default_max_cycle_cap : 3500;
+        document.getElementById('setMinTenure').value = s.min_tenure_months != null ? s.min_tenure_months : 1;
+        document.getElementById('setMaxLoan').value = s.max_loan_amount != null ? s.max_loan_amount : 25000;
+        document.getElementById('setUpdatedAt').value = s.updated_at || 'Default Policy';
+        const autoChk = document.getElementById('setAutoCollectionEnabled');
+        if (autoChk) autoChk.checked = Number(s.auto_collection_enabled || 0) === 1;
+        if (data.institution && data.institution.name) {
+          document.getElementById('profInstName').textContent = data.institution.name;
+          document.getElementById('profRbiLicense').textContent = data.institution.rbi_license_number || 'Demo Institutional Tenant';
+        }
+      } catch (err) {
+        showBanner('Could not load NBFC settings: ' + (err.message || 'Unknown error'), 'error');
+      }
+    }
+
+    function connectNotificationStream() {
+      if (STATE.sse) {
+        try { STATE.sse.close(); } catch (_) {}
+      }
+      const dot = document.getElementById('sseDot');
+      const label = document.getElementById('sseLabel');
+      const secSse = document.getElementById('secSseState');
+      try {
+        const es = new EventSource('/api/nbfc/notifications/stream');
+        STATE.sse = es;
+        es.onopen = () => {
+          dot.className = 'sse-dot live';
+          label.textContent = 'Live SSE Connected';
+          if (secSse) secSse.textContent = 'Connected (Real-Time Stream)';
+        };
+        es.addEventListener('notification', async (ev) => {
+          let payload = {};
+          try { payload = JSON.parse(ev.data || '{}'); } catch (_) {}
+          if (payload.event === 'SYNTHETIC_EARNINGS_EVENT') {
+            await pollNbfcSyntheticLive();
+            return;
+          }
+          if (STATE.prefs.liveBanners && payload.title) {
+            showBanner(`Live Alert: ${payload.title} — ${payload.message || ''}`, 'info');
+          }
+          if (STATE.prefs.autoRefresh) {
+            await Promise.allSettled([loadNotifications(), loadPortfolio(), loadApplications(), loadDocuments(), loadEarningsMonitoring(), loadAdaptiveRepayments()]);
+          }
+        });
+        es.addEventListener('SYNTHETIC_EARNINGS_EVENT', async () => {
+          await pollNbfcSyntheticLive();
+        });
+        es.onerror = () => {
+          dot.className = 'sse-dot reconnecting';
+          label.textContent = 'Reconnecting SSE...';
+          if (secSse) secSse.textContent = 'Reconnecting...';
+        };
+      } catch (_) {
+        dot.className = 'sse-dot';
+        label.textContent = 'Stream Unavailable';
+      }
+    }
+
+    async function refreshAllData() {
+      const results = await Promise.allSettled([
+        loadPortfolio(),
+        loadApplications(),
+        loadWorkers(),
+        loadDocuments(),
+        loadEarningsMonitoring(),
+        loadAdaptiveRepayments(),
+        loadPlatformConnections(),
+        loadNotifications(),
+        loadAnalytics(),
+        loadSettings()
+      ]);
+      const failed = results.filter(r => r.status === 'rejected');
+      if (failed.length) {
+        showBanner(`Some portfolio modules reported an issue (${failed.length}). Please refresh if needed.`, 'warning');
+      }
+    }
+
+    async function init() {
+      loadPreferences();
+      try {
+        const session = await apiJson('/api/auth/session');
+        if (!session.authenticated || session.role !== 'NBFC_OFFICER') {
+          window.location.href = '/nbfc_login.html';
+          return;
+        }
+        STATE.csrfToken = session.csrf_token || '';
+        STATE.officer = session.officer || {};
+        STATE.institution = session.institution || {};
+
+        const offName = STATE.officer.name || 'NBFC Officer';
+        const instName = (STATE.institution && STATE.institution.name) || STATE.officer.institution || 'SmartRepay Finance';
+        document.getElementById('officerName').textContent = offName;
+        document.getElementById('officerInst').textContent = instName;
+        document.getElementById('sidebarInstName').textContent = instName;
+        document.getElementById('officerInitials').textContent = offName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'NO';
+
+        document.getElementById('profOfficerName').textContent = offName;
+        document.getElementById('profOfficerEmail').textContent = STATE.officer.email || '—';
+        document.getElementById('profInstName').textContent = instName;
+        document.getElementById('profRbiLicense').textContent = STATE.officer.rbi_license || 'RBI Demo Reference';
+      } catch (_) {
+        window.location.href = '/nbfc_login.html';
+        return;
+      }
+
+      await refreshAllData();
+      connectNotificationStream();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.sidebar-nav .nav-item[data-section]').forEach(btn => {
+      btn.addEventListener('click', () => showSection(btn.dataset.section));
+    });
+
+    document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.settingsTab;
+        document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('active', p.id === `settings-pane-${tab}`));
+      });
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', openSidebar);
+    document.getElementById('sidebarCloseBtn').addEventListener('click', closeSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
+    document.getElementById('logoutBtn').addEventListener('click', performLogout);
+
+    document.getElementById('bellBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('notifDropdown').classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('notifDropdown');
+      if (dd.classList.contains('open') && !e.target.closest('.bell-wrap')) {
+        dd.classList.remove('open');
+      }
+    });
+
+    document.getElementById('ddViewAllNotifsBtn').addEventListener('click', () => {
+      document.getElementById('notifDropdown').classList.remove('open');
+      showSection('notifications');
+    });
+    document.getElementById('ddMarkAllReadBtn').addEventListener('click', () => markNotificationRead(null));
+    document.getElementById('markAllReadBtn').addEventListener('click', () => markNotificationRead(null));
+
+    ['appSearchInput', 'appStatusFilter', 'appPlatformFilter', 'appSortSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => { STATE.appPage = 1; renderApplications(); });
+      document.getElementById(id).addEventListener('change', () => { STATE.appPage = 1; renderApplications(); });
+    });
+
+    document.getElementById('appsPrevBtn').addEventListener('click', () => {
+      if (STATE.appPage > 1) { STATE.appPage--; renderApplications(); }
+    });
+    document.getElementById('appsNextBtn').addEventListener('click', () => {
+      STATE.appPage++; renderApplications();
+    });
+    document.getElementById('refreshAppsBtn').addEventListener('click', () => refreshAllData());
+    document.getElementById('workerSearchInput').addEventListener('input', renderWorkers);
+    document.getElementById('docStatusFilter').addEventListener('change', renderDocuments);
+    document.getElementById('emTrendFilter').addEventListener('change', renderEarningsMonitoring);
+    document.getElementById('nbfcSimForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('nbfcSimBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiJson('/api/platform/simulate-earnings', {
+          method: 'POST',
+          body: JSON.stringify({
+            user_id: Number(document.getElementById('nbfcSimWorker').value),
+            scenario: document.getElementById('nbfcSimScenario').value,
+            event_key: `NBFC-SIM-${Date.now()}`,
+            consent_verified: true
+          })
+        });
+        showBanner(res.message || 'Simulated platform earnings ingested.', 'success');
+        await refreshAllData();
+      } catch (err) {
+        showBanner(err.message || 'Simulation failed', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('nbfcSettingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('savePolicyBtn');
+      const note = document.getElementById('policySaveStatus');
+      btn.disabled = true;
+      note.textContent = 'Saving policy...';
+      try {
+        const body = {
+          affordability_cap_pct: Number(document.getElementById('setAffordCap').value),
+          default_collection_rate_pct: Number(document.getElementById('setCollectionRate').value),
+          default_max_cycle_cap: Number(document.getElementById('setMaxCycleCap').value),
+          min_tenure_months: Number(document.getElementById('setMinTenure').value),
+          max_loan_amount: Number(document.getElementById('setMaxLoan').value),
+          auto_collection_enabled: Boolean(document.getElementById('setAutoCollectionEnabled')?.checked)
+        };
+        await apiJson('/api/nbfc/settings', { method: 'POST', body: JSON.stringify(body) });
+        note.textContent = 'Saved successfully.';
+        showBanner('NBFC underwriting settings updated in database.', 'success');
+        await loadSettings();
+      } catch (err) {
+        note.textContent = '';
+        showBanner(err.message || 'Failed to save policy', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('reloadPolicyBtn').addEventListener('click', loadSettings);
+
+    document.getElementById('savePrefsBtn').addEventListener('click', () => {
+      STATE.prefs.liveBanners = document.getElementById('prefLiveBanners').checked;
+      STATE.prefs.autoRefresh = document.getElementById('prefAutoRefresh').checked;
+      try {
+        localStorage.setItem('sr_nbfc_prefs', JSON.stringify(STATE.prefs));
+      } catch (_) {}
+      document.getElementById('prefsSaveNote').textContent = 'Saved in this browser.';
+      showBanner('Portal display preferences saved locally.', 'success');
+    });
+
+    function renderNbfcSyntheticMonitor(syn) {
+      if (!syn) return;
+      const st = syn.state || {};
+      const running = Boolean(Number(st.is_running || 0));
+      const badge = document.getElementById('nbfcSynStatusBadge');
+      if (badge) {
+        badge.className = running ? 'badge badge-success' : 'badge badge-warning';
+        badge.textContent = running ? 'RUNNING' : 'PAUSED';
+      }
+      const startBtn = document.getElementById('nbfcSynStartBtn');
+      const pauseBtn = document.getElementById('nbfcSynPauseBtn');
+      if (startBtn) startBtn.disabled = running;
+      if (pauseBtn) pauseBtn.disabled = !running;
+
+      const upd = document.getElementById('nbfcSynLastUpdated');
+      if (upd) upd.textContent = `Last updated: ${st.last_event_at || 'Pending initial tick'} · Interval: ${st.interval_seconds || 30}s · Tick #${st.tick_counter || 0}`;
+
+      const wBody = document.getElementById('nbfcSynWorkersBody');
+      const wSums = syn.worker_summaries || [];
+      if (wBody) {
+        wBody.innerHTML = wSums.length
+          ? wSums.map(w => {
+              const mapTxt = (w.mappings || []).map(m => `${m.dataset_worker_id} (${m.platform})`).join(', ') || 'Pending';
+              const platTxt = (w.platform_totals || []).map(p => `${p.platform}: ${fmtINR(p.total_net)}`).join(' · ') || '—';
+              const loan = w.active_loan;
+              const prevArr = w.latest_adaptive_preview || [];
+              const prevTxt = prevArr.length ? `${prevArr[0].adjustment_type}: ${fmtINR(prevArr[0].previous_amount)} → ${fmtINR(prevArr[0].revised_amount)}` : '—';
+              return `
+                <tr>
+                  <td class="mono">${esc(w.worker_id_label)}<br><small style="font-family:inherit;color:var(--text-muted);">${esc(w.worker_name)}</small></td>
+                  <td class="mono" style="font-size:12px;">${esc(mapTxt)}</td>
+                  <td class="mono">Today: <strong>${fmtINR(w.today_total_net || 0)}</strong><br>Week: <strong>${fmtINR(w.weekly_total_net || 0)}</strong> (${esc(w.weekly_jobs || 0)} jobs)</td>
+                  <td>${statusBadge(w.ability_to_pay_status || 'AWAITING_EVENTS')}</td>
+                  <td style="font-size:12px;">${esc(platTxt)}</td>
+                  <td class="mono">${loan ? `#APP-${esc(loan.id)} · ${fmtINR(loan.remaining_balance || 0)}<br><a href="/api/pdf/agreement?loan_id=${encodeURIComponent(loan.id)}" target="_blank" style="font-size:11px;">Agreement PDF</a> · <a href="/api/pdf/repayment-history?loan_id=${encodeURIComponent(loan.id)}" target="_blank" style="font-size:11px;">History PDF</a>` : 'No active loan'}</td>
+                  <td class="mono"><strong>${fmtINR(w.final_weekly_repayment || 0)}</strong><br><small style="font-size:11px;color:var(--text-muted);">${esc(prevTxt)}</small><br><a href="/api/pdf/earnings-summary?user_id=${encodeURIComponent(w.user_id)}" target="_blank" style="font-size:11px;">Earnings PDF</a> · <a href="/api/pdf/cycle-statement?user_id=${encodeURIComponent(w.user_id)}" target="_blank" style="font-size:11px;">Cycle PDF</a></td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="7" class="empty-state">No tenant workers mapped yet.</td></tr>';
+      }
+
+      const eBody = document.getElementById('nbfcSynEventsBody');
+      const evs = syn.recent_events || [];
+      if (eBody) {
+        eBody.innerHTML = evs.length
+          ? evs.map(ev => {
+              const evType = String(ev.event_type || 'DELIVERY_COMPLETED').toUpperCase();
+              const isPayout = evType === 'PAYOUT_SETTLED' || evType === 'PAYOUT_FAILED';
+              const settleSt = String(ev.settlement_status || 'ACCRUED').toUpperCase();
+              let previewTxt = '—';
+              let reasonTxt = '';
+              if (isPayout) {
+                previewTxt = 'Reconciled (No Double-Count)';
+              } else if (ev.revised_repayment_preview != null) {
+                const adjT = String(ev.adjustment_type || 'UPDATED').toUpperCase();
+                const clsTag = adjT.includes('DEFER') ? 'DEFERRED' : (adjT.includes('REDUC') ? 'REDUCED' : 'NORMAL');
+                previewTxt = `${fmtINR(ev.prev_repayment_preview || 0)} → ${fmtINR(ev.revised_repayment_preview)} (${clsTag})`;
+                reasonTxt = ev.adjustment_reason ? `<br><small style="font-family:inherit;color:var(--text-muted);">${esc(String(ev.adjustment_reason).slice(0, 90))}</small>` : '';
+              }
+              return `
+                <tr>
+                  <td class="mono" style="font-size:12px;">${esc(ev.activity_date)}<br><small style="color:var(--text-muted);">${esc(ev.created_at || '')}</small></td>
+                  <td><strong>${esc(ev.worker_name || '')}</strong><br><small class="mono" style="color:var(--text-muted);">${esc(ev.dataset_worker_id)}</small></td>
+                  <td><span class="badge ${isPayout ? 'badge-info' : 'badge-neutral'}" style="font-size:10.5px;">${esc(evType)}</span><br><strong>${esc(ev.platform)}</strong> <small class="mono">(${esc(ev.completed_jobs)} jobs)</small></td>
+                  <td class="mono"><strong>${fmtINR(ev.net_earnings)}</strong>${ev.is_day_off ? ' <span class="badge badge-neutral">DAY OFF</span>' : ''}</td>
+                  <td>${statusBadge(settleSt)}</td>
+                  <td class="mono" style="font-size:11.5px;">${esc(previewTxt)}${reasonTxt}</td>
+                  <td><span class="badge badge-warning">SYNTHETIC_SIMULATION</span></td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="7" class="empty-state">Waiting for synthetic simulation events...</td></tr>';
+      }
+    }
+
+    async function controlNbfcSimulation(action) {
+      if (action === 'RESET' && !confirm('Reset synthetic simulation session? Real workers, loans, bank accounts, and payments will NOT be touched.')) return;
+      try {
+        const res = await apiJson('/api/simulation/control', {
+          method: 'POST',
+          body: JSON.stringify({ action })
+        });
+        showBanner(res.message || `Simulation ${action} completed.`, 'info');
+        await refreshAllData();
+      } catch (err) { showBanner(err.message || 'Simulation control failed', 'error'); }
+    }
+
+    async function pollNbfcSyntheticLive() {
+      try {
+        if (!STATE.csrfToken) return;
+        const syn = await apiJson('/api/nbfc/synthetic-earnings');
+        if (STATE.earningsMonitoring) STATE.earningsMonitoring.synthetic_simulation = syn;
+        renderNbfcSyntheticMonitor(syn);
+        if (typeof renderNbfcSevenDayChart === 'function') renderNbfcSevenDayChart(syn);
+        if (Array.isArray(syn.risk_alerts) && typeof renderNbfcRiskAlerts === 'function') {
+          renderNbfcRiskAlerts(syn.risk_alerts);
+        }
+        if (typeof renderNbfcDecisionSupport === 'function') {
+          renderNbfcDecisionSupport(syn);
+        }
+      } catch (_) {}
+    }
+
+    /* ==================== UPGRADE 1 & 2 & 5: NBFC CHARTS, RISK CO-PILOT & AUTO-COLLECTION ==================== */
+    function renderNbfcSevenDayChart(syn) {
+      const box = document.getElementById('nbfcSevenDayChartBox');
+      const meta = document.getElementById('nbfcChartSummaryMeta');
+      if (!box) return;
+      const workers = (syn && Array.isArray(syn.worker_summaries)) ? syn.worker_summaries : [];
+      if (!workers.length) {
+        box.innerHTML = '<div class="empty-state">No tenant worker synthetic data available yet.</div>';
+        return;
+      }
+      const totalWeekly = workers.reduce((a, w) => a + Number(w.weekly_total_net || 0), 0);
+      const totalDue = workers.reduce((a, w) => a + Number(w.final_weekly_repayment || 0), 0);
+      if (meta) {
+        meta.textContent = `${workers.length} worker(s) · Weekly Net: ${fmtINR(totalWeekly)} · Total Weekly Preview/Due: ${fmtINR(totalDue)}`;
+      }
+      const w = 700, h = 190, padL = 52, padR = 16, padT = 18, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxVal = Math.max(100, ...workers.map(wk => Math.max(Number(wk.weekly_total_net || 0), Number(wk.today_total_net || 0), Number(wk.final_weekly_repayment || 0))));
+      const slotW = plotW / Math.max(1, workers.length);
+      const barW = Math.max(12, Math.min(26, slotW * 0.24));
+      const yOf = v => padT + plotH - (Math.max(0, Number(v || 0)) / maxVal) * plotH;
+
+      let bars = '';
+      let labels = '';
+      workers.forEach((wk, idx) => {
+        const cx = padL + idx * slotW + slotW / 2;
+        const wkY = yOf(wk.weekly_total_net), tdY = yOf(wk.today_total_net), dueY = yOf(wk.final_weekly_repayment);
+        bars += `<rect x="${(cx - barW * 1.1).toFixed(1)}" y="${wkY.toFixed(1)}" width="${barW.toFixed(1)}" height="${(padT + plotH - wkY).toFixed(1)}" fill="#0F766E" rx="2"><title>${esc(wk.worker_name)} Weekly Net: ₹${Number(wk.weekly_total_net||0).toFixed(2)}</title></rect>`;
+        bars += `<rect x="${(cx - barW * 0.05).toFixed(1)}" y="${tdY.toFixed(1)}" width="${(barW * 0.85).toFixed(1)}" height="${(padT + plotH - tdY).toFixed(1)}" fill="#3B82F6" rx="2"><title>Today Net: ₹${Number(wk.today_total_net||0).toFixed(2)}</title></rect>`;
+        bars += `<rect x="${(cx + barW * 0.85).toFixed(1)}" y="${dueY.toFixed(1)}" width="${(barW * 0.75).toFixed(1)}" height="${(padT + plotH - dueY).toFixed(1)}" fill="#DC2626" rx="2"><title>Adaptive Repayment Due: ₹${Number(wk.final_weekly_repayment||0).toFixed(2)} (${esc(wk.ability_to_pay_status)})</title></rect>`;
+        labels += `<text x="${cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#475569">${esc(String(wk.worker_name || wk.worker_id_label).slice(0, 12))}</text>`;
+      });
+      box.innerHTML = `
+        <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; margin-bottom:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#0F766E;border-radius:2px;"></span> Weekly Net</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#3B82F6;border-radius:2px;"></span> Today Net</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#DC2626;border-radius:2px;"></span> Adaptive Repayment Preview/Due</span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; max-width:700px; height:auto; display:block;">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1"/>
+          <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#64748B">₹${Math.round(maxVal)}</text>
+          <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="10" fill="#64748B">₹0</text>
+          ${bars}${labels}
+        </svg>`;
+    }
+
+    function renderNbfcRiskAlerts(alerts) {
+      const tbody = document.getElementById('nbfcRiskAlertsBody');
+      if (!tbody) return;
+      if (!alerts || !alerts.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No risk or hardship alerts detected.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = alerts.map(a => {
+        const sevCls = a.severity === 'HIGH' ? 'badge-danger' : (a.severity === 'MEDIUM' ? 'badge-warning' : 'badge-neutral');
+        const stCls = a.status === 'OPEN' ? 'badge-danger' : (a.status === 'UNDER_REVIEW' ? 'badge-warning' : 'badge-success');
+        return `
+          <tr>
+            <td class="mono" style="font-size:11.5px;">${esc(a.detected_at || '')}<br><span class="badge badge-warning" style="font-size:10px;">${esc(a.alert_badge || 'SIMULATED DEMO ALERT')}</span></td>
+            <td><strong>${esc(a.worker_name)}</strong><br><small class="mono">${esc(a.worker_code)} · ${esc(a.platform || '—')}</small></td>
+            <td><span class="badge ${sevCls}">${esc(a.severity)}</span> <strong>${esc(a.alert_category)}</strong><br><small style="color:var(--text-muted);">${esc(a.reason)}</small></td>
+            <td class="mono" style="font-size:12px;">Prev: ${fmtINR(a.previous_earnings || 0)}<br>Curr: ${fmtINR(a.current_earnings || 0)}<br><small>${esc(a.repayment_capacity || '—')}</small></td>
+            <td style="font-size:12px;">${esc(a.advisory_recommendation)}${a.officer_notes ? `<br><small style="color:#0F766E;">Note: ${esc(a.officer_notes)}</small>` : ''}${a.resolved_reason ? `<br><small style="color:var(--text-muted);">Resolution: ${esc(a.resolved_reason)}</small>` : ''}</td>
+            <td>
+              <span class="badge ${stCls}">${esc(a.status)}</span>
+              <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:6px;">
+                ${a.status === 'OPEN' ? `<button class="btn btn-outline btn-sm" type="button" onclick="updateRiskAlert(${a.id}, 'UNDER_REVIEW')">Review</button>` : ''}
+                ${(a.status === 'OPEN' || a.status === 'UNDER_REVIEW') ? `<button class="btn btn-primary btn-sm" type="button" onclick="updateRiskAlert(${a.id}, 'RESOLVED')">Resolve</button>` : ''}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function loadNbfcRiskAlerts() {
+      try {
+        const st = document.getElementById('riskAlertStatusFilter')?.value || 'ALL';
+        const res = await apiJson(`/api/nbfc/risk-alerts?status=${encodeURIComponent(st)}`);
+        renderNbfcRiskAlerts(res.alerts || []);
+      } catch (_) {}
+    }
+
+    async function updateRiskAlert(alertId, nextStatus) {
+      let notes = null;
+      let resolvedReason = null;
+      if (nextStatus === 'UNDER_REVIEW') {
+        notes = prompt('Optional internal NBFC review note:', 'Reviewing worker earnings & hardship status');
+        if (notes === null) return;
+      } else if (nextStatus === 'RESOLVED') {
+        resolvedReason = prompt('Enter resolution reason (required):', 'Reviewed with worker; schedule adjusted');
+        if (!resolvedReason || !resolvedReason.trim()) return;
+      }
+      try {
+        await apiJson('/api/nbfc/risk-alerts/update', {
+          method: 'POST',
+          body: JSON.stringify({ alert_id: alertId, status: nextStatus, officer_notes: notes, resolved_reason: resolvedReason })
+        });
+        showBanner(`Risk alert #${alertId} marked ${nextStatus}.`, 'success');
+        await loadNbfcRiskAlerts();
+      } catch (err) {
+        showBanner(err.message || 'Failed to update alert', 'error');
+      }
+    }
+
+    async function loadAutonomousCollectionJobs() {
+      try {
+        const res = await apiJson('/api/nbfc/autonomous-collections');
+        const tbody = document.getElementById('nbfcAutoColJobsBody');
+        if (!tbody) return;
+        const jobs = res.jobs || [];
+        tbody.innerHTML = jobs.length
+          ? jobs.map(j => `
+              <tr>
+                <td class="mono">#APP-${esc(j.loan_application_id)} · Cycle #${esc(j.cycle_number)}</td>
+                <td>${esc(j.worker_name)}</td>
+                <td class="mono">${fmtINR(j.final_repayment_amount || 0)}</td>
+                <td class="mono" style="font-size:11.5px;">PDN: ${esc(j.pdn_sent_at || '—')}<br>Due: ${esc(j.scheduled_debit_at || '—')}</td>
+                <td>${statusBadge(j.status)}</td>
+                <td style="font-size:11.5px;">${esc(j.receipt_number || j.settlement_reference || j.block_or_fail_reason || 'Scheduled (48h PDN)')}</td>
+              </tr>`).join('')
+          : '<tr><td colspan="6" class="empty-state">No autonomous collection jobs scheduled yet.</td></tr>';
+      } catch (_) {}
+    }
+
+    function renderNbfcDecisionSupport(syn) {
+      const grid = document.getElementById('nbfcDecisionSupportGrid');
+      if (!grid) return;
+      const workers = (syn && Array.isArray(syn.worker_summaries)) ? syn.worker_summaries : [];
+      const alerts = (syn && Array.isArray(syn.risk_alerts)) ? syn.risk_alerts : [];
+      if (!workers.length) {
+        grid.innerHTML = '<div class="empty-state">No tenant worker profiles available yet.</div>';
+        return;
+      }
+      grid.innerHTML = workers.map(w => {
+        const wAlerts = alerts.filter(a => Number(a.user_id) === Number(w.user_id) && ['OPEN', 'UNDER_REVIEW'].includes(String(a.status || '').toUpperCase()));
+        const loan = w.active_loan;
+        const ab = String(w.ability_to_pay_status || 'AWAITING_EVENTS').toUpperCase();
+        const clsLabel = ab === 'HARDSHIP_DEFERRED' ? 'DEFERRED' : (ab === 'REDUCED_CAPACITY' ? 'REDUCED' : (ab === 'ABLE_TO_PAY' ? 'NORMAL' : 'AWAITING'));
+        const recAction = wAlerts.length
+          ? 'Advisory: Review open hardship/risk alert & pause limit increase.'
+          : (ab === 'HARDSHIP_DEFERRED'
+              ? 'Advisory: Maintain ₹0 hardship deferral; check back next cycle.'
+              : (ab === 'REDUCED_CAPACITY'
+                  ? 'Advisory: Apply reduced adaptive repayment preview.'
+                  : 'Advisory: Normal weekly collection capacity supported.'));
+        return `
+          <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; font-size:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong>${esc(w.worker_name)} <span class="mono" style="color:var(--text-muted);">(${esc(w.worker_id_label)})</span></strong>
+              <span class="badge ${ab === 'HARDSHIP_DEFERRED' ? 'badge-danger' : (ab === 'REDUCED_CAPACITY' ? 'badge-warning' : 'badge-success')}">${esc(clsLabel)}</span>
+            </div>
+            <div>Daily: <strong class="mono">${fmtINR(w.today_total_net || 0)}</strong> · Weekly: <strong class="mono">${fmtINR(w.weekly_total_net || 0)}</strong></div>
+            <div>Outstanding Balance: <strong class="mono">${loan ? fmtINR(loan.remaining_balance || 0) : '₹0'}</strong> · Cycles: <strong>${(w.cycle_history || []).length}</strong></div>
+            <div>Active Hardship Alerts: <strong>${wAlerts.length}</strong></div>
+            <div style="margin-top:6px; padding-top:6px; border-top:1px solid #E2E8F0; color:#1E40AF;"><strong>${esc(recAction)}</strong></div>
+          </div>`;
+      }).join('');
+    }
+
+    async function runAutonomousCollectionNow() {
+      try {
+        const res = await apiJson('/api/nbfc/autonomous-collections/run-now', { method: 'POST', body: JSON.stringify({}) });
+        showBanner(`Auto-Collection check: staged=${res.staged}, completed=${res.completed}, blocked=${res.blocked}, skipped=${res.skipped}.`, 'info');
+        await loadAutonomousCollectionJobs();
+        await refreshAllData();
+      } catch (err) {
+        showBanner(err.message || 'Auto-collection check failed', 'error');
+      }
+    }
+
+    init();
+    setTimeout(() => { loadNbfcRiskAlerts(); loadAutonomousCollectionJobs(); pollNbfcSyntheticLive(); }, 1200);
+    setInterval(pollNbfcSyntheticLive, 10000);
+  </script>
+</body>
+</html>

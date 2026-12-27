@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartRepay — Sign In &amp; Worker Account Activation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal-900: #0B2533;
+      --teal-800: #0F4C4C;
+      --teal-700: #0F766E;
+      --teal-600: #0D9488;
+      --teal-500: #14B8A6;
+      --teal-300: #5EEAD4;
+      --teal-100: #CCFBF1;
+      --teal-50: #F0FDFA;
+      --mint-canvas: #F5FCFA;
+      --mint-glow: #E6FAF4;
+      --ink-900: #0B2533;
+      --ink-700: #334E5C;
+      --ink-500: #5B727F;
+      --border-soft: #D3ECE6;
+      --border-strong: #B4DDD4;
+      --danger-bg: #FFF1F2;
+      --danger-border: #FECDD3;
+      --danger-text: #9F1239;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --success-text: #065F46;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink-900);
+      background: linear-gradient(145deg, #F8FFFD 0%, #EEFAF6 48%, #FFFFFF 100%);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    /* Full-bleed atmospheric background layers */
+    .page-stage {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .bg-orb-left {
+      position: absolute;
+      top: -120px;
+      left: 8%;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.24) 0%, rgba(204, 251, 241, 0.08) 55%, transparent 75%);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .bg-orb-right {
+      position: absolute;
+      top: -60px;
+      right: -80px;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.16) 0%, rgba(204, 251, 241, 0.05) 60%, transparent 78%);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .wave-backdrop {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 245px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .bg-arc-ring {
+      position: absolute;
+      top: 18%;
+      left: 22%;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      border: 36px solid rgba(153, 246, 228, 0.14);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    /* Subtle top navigation */
+    .top-header {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 28px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .brand-lockup:focus-visible {
+      outline: 3px solid var(--teal-600);
+      outline-offset: 2px;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-900);
+    }
+    .brand-tagline {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-500);
+      margin-top: 2px;
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-700);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .header-pill:hover {
+      background: #FFFFFF;
+      border-color: var(--teal-500);
+      color: var(--teal-700);
+    }
+    .header-pill:focus-visible {
+      outline: 3px solid var(--teal-600);
+      outline-offset: 2px;
+    }
+
+    /* Main Split Screen Container */
+    .split-main {
+      width: 100%;
+      max-width: 1240px;
+      margin: auto;
+      padding: 20px 28px 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(350px, 442px);
+      align-items: center;
+      gap: 44px;
+    }
+
+    /* Left Identity & Ecosystem Flow */
+    .identity-pane {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.95rem, 3.2vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--ink-900);
+    }
+
+    .hero-copy p {
+      margin: 0;
+      font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+      line-height: 1.55;
+      color: var(--ink-700);
+      max-width: 530px;
+    }
+
+    /* Visual Flow Diagram */
+    .ecosystem-flow {
+      width: 100%;
+      max-width: 630px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) auto auto auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .flow-node-card {
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid #C9EDE5;
+      border-radius: 16px;
+      padding: 15px 14px 13px;
+      min-height: 132px;
+      box-shadow: 0 10px 28px rgba(15, 118, 110, 0.08);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .flow-node-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px rgba(15, 118, 110, 0.12);
+      }
+    }
+
+    .platform-badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    .plat-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E5EFECE6;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .plat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .node-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-900);
+      line-height: 1.25;
+    }
+
+    .flow-hub-circle {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #A7F3D0;
+      box-shadow: 0 0 0 10px rgba(204, 251, 241, 0.42), 0 14px 32px rgba(15, 118, 110, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px;
+      position: relative;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .flow-hub-circle {
+        animation: hubBreath 4.5s ease-in-out infinite;
+      }
+      @keyframes hubBreath {
+        0%, 100% {
+          box-shadow: 0 0 0 9px rgba(204, 251, 241, 0.38), 0 14px 32px rgba(15, 118, 110, 0.13);
+        }
+        50% {
+          box-shadow: 0 0 0 14px rgba(153, 246, 228, 0.45), 0 16px 36px rgba(15, 118, 110, 0.18);
+        }
+      }
+    }
+
+    .hub-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-900);
+      letter-spacing: -0.02em;
+    }
+
+    .flow-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      color: var(--teal-600);
+      padding: 0 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .flow-connector svg {
+        animation: arrowPulse 2.4s ease-in-out infinite;
+      }
+      @keyframes arrowPulse {
+        0%, 100% { opacity: 0.72; transform: translateX(0); }
+        50% { opacity: 1; transform: translateX(3px); }
+      }
+    }
+
+    /* Value Pillars Row */
+    .pillars-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 590px;
+      padding-top: 4px;
+    }
+
+    .pillar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pillar-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #C9EDE5;
+      color: var(--teal-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.06);
+    }
+
+    .pillar-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-900);
+      line-height: 1.25;
+    }
+
+    /* Right Section: Elevated Login Card */
+    .auth-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      border: 1px solid #DDF3ED;
+      box-shadow: 0 24px 60px rgba(15, 118, 110, 0.12), 0 6px 20px rgba(11, 37, 51, 0.05);
+      padding: 36px 34px 28px;
+      width: 100%;
+    }
+
+    .card-brand-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .card-brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-900);
+    }
+
+    .card-heading {
+      text-align: center;
+      margin: 0 0 6px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-900);
+    }
+
+    .card-subheading {
+      text-align: center;
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--ink-500);
+    }
+
+    /* Live Alert */
+    .alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+    .alert-err {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .alert-ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-700);
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #CFE3DF;
+      border-radius: 10px;
+      background: #FCFDFD;
+      min-height: 48px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-shell:hover {
+      border-color: #9ED3C7;
+      background: #FFFFFF;
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--teal-700);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .input-shell.has-error,
+    .input-shell:has(input:user-invalid),
+    .input-shell:has(select:user-invalid) {
+      border-color: #DC2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+    }
+
+    .field-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-inline-start: 14px;
+      padding-inline-end: 10px;
+      color: #546E7A;
+      flex-shrink: 0;
+    }
+
+    .cc-prefix {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-500);
+      padding-inline-end: 8px;
+      margin-inline-end: 8px;
+      border-inline-end: 1px solid #DCEAE7;
+      user-select: none;
+    }
+
+    .control-input, .control-select {
+      width: 100%;
+      min-height: 45px;
+      border: none;
+      background: transparent;
+      font: inherit;
+      font-size: max(1rem, 15px);
+      color: var(--ink-900);
+      padding: 8px 14px 8px 0;
+      outline: none;
+    }
+    .control-select {
+      padding-inline-start: 14px;
+    }
+    .control-input::placeholder {
+      color: #7D939E;
+    }
+
+    .pwd-input {
+      padding-inline-end: 46px;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 4px;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #546E7A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .eye-toggle:hover {
+      color: var(--teal-700);
+      background: var(--teal-50);
+    }
+    .eye-toggle:focus-visible {
+      outline: 2px solid var(--teal-700);
+      outline-offset: 1px;
+    }
+
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -6px;
+      margin-bottom: 18px;
+    }
+
+    .link-action {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal-700);
+      cursor: pointer;
+    }
+    .link-action:hover {
+      color: var(--teal-800);
+      text-decoration: underline;
+    }
+    .link-action:focus-visible {
+      outline: 2px solid var(--teal-700);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .cta-btn:hover {
+      filter: brightness(1.04);
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.30);
+    }
+    .cta-btn:focus-visible {
+      outline: 3px solid #0B2533;
+      outline-offset: 2px;
+    }
+    .cta-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .card-footer-prompt {
+      text-align: center;
+      margin: 20px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-700);
+    }
+
+    .card-nbfc-switch {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #E8F3F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-500);
+    }
+    .card-nbfc-switch a {
+      color: var(--teal-700);
+      font-weight: 600;
+    }
+    .card-nbfc-switch a:hover { text-decoration: underline; }
+
+    /* Subviews: Register & Forgot Password */
+    .grid-2-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .subview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .otp-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .otp-send-btn {
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--teal-700);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .otp-send-btn:hover { background: var(--teal-50); border-color: var(--teal-600); }
+    .otp-send-btn:focus-visible { outline: 2px solid var(--teal-700); outline-offset: 2px; }
+
+    .otp-info-box {
+      border-radius: 10px;
+      border: 1px solid var(--success-border);
+      background: var(--success-bg);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--success-text);
+      margin-bottom: 14px;
+    }
+
+    /* Footer */
+    .page-footer {
+      width: 100%;
+      padding: 12px 24px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1040px) {
+      .split-main {
+        grid-template-columns: 1fr;
+        max-width: 680px;
+        gap: 28px;
+        padding: 16px 20px 36px;
+      }
+      .identity-pane {
+        align-items: center;
+        text-align: center;
+      }
+      .hero-copy p {
+        margin-inline: auto;
+      }
+      .pillars-strip {
+        justify-items: center;
+      }
+      .auth-card {
+        order: -1;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-header {
+        padding: 14px 14px 4px;
+        gap: 8px;
+      }
+      .brand-name { font-size: 18px; }
+      .brand-tagline { display: none; }
+      .header-pill { padding: 6px 10px; font-size: 11.5px; }
+      .split-main {
+        padding: 12px 14px 28px;
+        gap: 22px;
+      }
+      .ecosystem-flow {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        max-width: 340px;
+      }
+      .flow-connector svg {
+        transform: rotate(90deg);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .flow-connector svg {
+          animation: arrowPulseVertical 2.4s ease-in-out infinite;
+        }
+        @keyframes arrowPulseVertical {
+          0%, 100% { opacity: 0.72; transform: rotate(90deg) translateX(0); }
+          50% { opacity: 1; transform: rotate(90deg) translateX(3px); }
+        }
+      }
+      .flow-hub-circle {
+        margin: 4px auto;
+      }
+      .pillars-strip {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        justify-items: start;
+        max-width: 280px;
+      }
+      .auth-card {
+        padding: 26px 20px 22px;
+        border-radius: 18px;
+      }
+      .grid-2-cols {
+        grid-template-columns: 1fr;
+      }
+      .page-footer {
+        color: var(--ink-700);
+        background: rgba(255, 255, 255, 0.72);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-stage">
+    <div class="bg-orb-left" aria-hidden="true"></div>
+    <div class="bg-orb-right" aria-hidden="true"></div>
+    <div class="bg-arc-ring" aria-hidden="true"></div>
+
+    <!-- Bottom layered teal & mint curves -->
+    <svg class="wave-backdrop" viewBox="0 0 1440 245" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="waveBackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.52" />
+          <stop offset="55%" stop-color="#5EEAD4" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#CCFBF1" stop-opacity="0.58" />
+        </linearGradient>
+        <linearGradient id="waveMidGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.88" />
+          <stop offset="48%" stop-color="#2DD4BF" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#99F6E4" stop-opacity="0.55" />
+        </linearGradient>
+        <linearGradient id="waveFrontGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#075E57" />
+          <stop offset="42%" stop-color="#0F766E" />
+          <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.82" />
+        </linearGradient>
+      </defs>
+      <path d="M0,108 C230,36 520,178 885,134 C1155,100 1320,118 1440,86 L1440,245 L0,245 Z" fill="url(#waveBackGrad)" />
+      <path d="M0,142 C275,78 585,204 955,158 C1205,126 1350,152 1440,130 L1440,245 L0,245 Z" fill="url(#waveMidGrad)" />
+      <path d="M0,168 C310,114 660,224 1055,182 C1255,160 1365,178 1440,166 L1440,245 L0,245 Z" fill="url(#waveFrontGrad)" />
+    </svg>
+
+    <!-- Header Lockup -->
+    <header class="top-header">
+      <a id="workerLoginLogo" href="/index.html" class="brand-lockup" aria-label="SmartRepay Home">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="srRibbonTop" x1="8" y1="6" x2="40" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#10B981" />
+              <stop offset="100%" stop-color="#0D9488" />
+            </linearGradient>
+            <linearGradient id="srRibbonBot" x1="8" y1="20" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0F766E" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+          </defs>
+          <path d="M36 12.5C32.5 9 27.5 7.5 22 8C14.8 8.7 9.5 13.3 9.5 19C9.5 24.4 13.9 27.1 22.8 28.4L34.5 22.4C29.5 21.3 25 20.4 20.4 19.6C17.4 19.1 16.5 17.8 16.9 16.3C17.4 14.5 20.1 13.5 23.6 13.6C27 13.7 29.8 14.9 32 16.8L36 12.5Z" fill="url(#srRibbonTop)" />
+          <path d="M12 35.5C15.5 39 20.5 40.5 26 40C33.2 39.3 38.5 34.7 38.5 29C38.5 23.6 34.1 20.9 25.2 19.6L13.5 25.6C18.5 26.7 23 27.6 27.6 28.4C30.6 28.9 31.5 30.2 31.1 31.7C30.6 33.5 27.9 34.5 24.4 34.4C21 34.3 18.2 33.1 16 31.2L12 35.5Z" fill="url(#srRibbonBot)" />
+        </svg>
+        <div class="brand-meta">
+          <span class="brand-name">SmartRepay</span>
+          <span class="brand-tagline">Earn &bull; Borrow &bull; Repay Smartly</span>
+        </div>
+      </a>
+
+      <nav class="header-actions" aria-label="Portal Navigation">
+        <a href="/index.html" class="header-pill">Overview</a>
+        <a href="/nbfc_login.html" class="header-pill">NBFC Portal →</a>
+      </nav>
+    </header>
+
+    <!-- Main Split Screen Layout -->
+    <main class="split-main">
+      <!-- LEFT SECTION: SmartRepay Ecosystem Identity -->
+      <section class="identity-pane" aria-label="How SmartRepay Connects Workers and NBFCs">
+        <div class="hero-copy">
+          <h1>Adaptive Repayments<br />for a Flexible Workforce</h1>
+          <p>
+            Empowering gig workers with fair credit and helping NBFCs with smarter risk insights.
+          </p>
+        </div>
+
+        <!-- Ecosystem Flow: Platforms -> SmartRepay -> NBFC -->
+        <div class="ecosystem-flow" role="region" aria-label="Flow from gig platform earnings through SmartRepay to NBFC financial institutions">
+          <!-- Card 1: Gig Platforms -->
+          <div class="flow-node-card">
+            <div class="platform-badge-grid" aria-label="Supported gig platforms">
+              <span class="plat-chip" style="color:#E23744;"><span class="plat-dot" style="background:#E23744;"></span>Zomato</span>
+              <span class="plat-chip" style="color:#B45309;"><span class="plat-dot" style="background:#EAB308;"></span>Blinkit</span>
+              <span class="plat-chip" style="color:#EA580C;"><span class="plat-dot" style="background:#F97316;"></span>Swiggy</span>
+              <span class="plat-chip" style="color:#111827;"><span class="plat-dot" style="background:#111827;"></span>Uber</span>
+              <span class="plat-chip" style="color:#15803D;"><span class="plat-dot" style="background:#22C55E;"></span>Ola</span>
+              <span class="plat-chip" style="color:#A16207;"><span class="plat-dot" style="background:#FACC15;"></span>Rapido</span>
+            </div>
+            <div class="node-caption">Gig Worker Earnings</div>
+          </div>
+
+          <!-- Arrow 1 -->
+          <div class="flow-connector" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <!-- Hub: SmartRepay -->
+          <div class="flow-hub-circle">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M36 12.5C32.5 9 27.5 7.5 22 8C14.8 8.7 9.5 13.3 9.5 19C9.5 24.4 13.9 27.1 22.8 28.4L34.5 22.4C29.5 21.3 25 20.4 20.4 19.6C17.4 19.1 16.5 17.8 16.9 16.3C17.4 14.5 20.1 13.5 23.6 13.6C27 13.7 29.8 14.9 32 16.8L36 12.5Z" fill="url(#srRibbonTop)" />
+              <path d="M12 35.5C15.5 39 20.5 40.5 26 40C33.2 39.3 38.5 34.7 38.5 29C38.5 23.6 34.1 20.9 25.2 19.6L13.5 25.6C18.5 26.7 23 27.6 27.6 28.4C30.6 28.9 31.5 30.2 31.1 31.7C30.6 33.5 27.9 34.5 24.4 34.4C21 34.3 18.2 33.1 16 31.2L12 35.5Z" fill="url(#srRibbonBot)" />
+            </svg>
+            <span class="hub-label">SmartRepay</span>
+          </div>
+
+          <!-- Arrow 2 -->
+          <div class="flow-connector" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <!-- Card 3: NBFC Financial Institution -->
+          <div class="flow-node-card">
+            <svg width="56" height="52" viewBox="0 0 64 58" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="nbfcBankGrad" x1="8" y1="6" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0F766E" />
+                  <stop offset="60%" stop-color="#0D9488" />
+                  <stop offset="100%" stop-color="#34D399" />
+                </linearGradient>
+              </defs>
+              <path d="M32 6L8 19H56L32 6Z" fill="url(#nbfcBankGrad)" />
+              <circle cx="32" cy="14" r="2.2" fill="#FFFFFF" />
+              <rect x="10" y="20.5" width="44" height="3.5" rx="1.5" fill="#0F766E" />
+              <rect x="13.5" y="26" width="5.5" height="19" rx="1.5" fill="url(#nbfcBankGrad)" />
+              <rect x="24" y="26" width="5.5" height="19" rx="1.5" fill="url(#nbfcBankGrad)" />
+              <rect x="34.5" y="26" width="5.5" height="19" rx="1.5" fill="url(#nbfcBankGrad)" />
+              <rect x="45" y="26" width="5.5" height="19" rx="1.5" fill="url(#nbfcBankGrad)" />
+              <rect x="9" y="46.5" width="46" height="4" rx="1.5" fill="#0F766E" />
+              <rect x="6" y="51.5" width="52" height="4" rx="1.5" fill="#14B8A6" />
+            </svg>
+            <div class="node-caption">NBFC<br />Financial Services</div>
+          </div>
+        </div>
+
+        <!-- 3 Value Pillars -->
+        <div class="pillars-strip">
+          <div class="pillar-item">
+            <div class="pillar-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <span class="pillar-label">Verified<br />Earnings</span>
+          </div>
+
+          <div class="pillar-item">
+            <div class="pillar-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 7-7" />
+                <path d="M15 8h5v5" />
+                <path d="M5 21h14" />
+              </svg>
+            </div>
+            <span class="pillar-label">Adaptive<br />Repayment</span>
+          </div>
+
+          <div class="pillar-item">
+            <div class="pillar-icon-wrap" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 17a2 2 0 0 1-2-2l4-4a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8l-3.5 3.5" />
+                <path d="M8.5 11.5L11 9a2 2 0 0 1 2.8 0l1.2 1.2" />
+                <path d="M3 12l4-4 3 3-4 4-3-3z" />
+                <path d="M18 8l3 3-3 3" />
+              </svg>
+            </div>
+            <span class="pillar-label">Financial<br />Inclusion</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SECTION: Elevated White Login Card -->
+      <section class="auth-card" aria-label="SmartRepay Authentication">
+        <div class="card-brand-center">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M36 12.5C32.5 9 27.5 7.5 22 8C14.8 8.7 9.5 13.3 9.5 19C9.5 24.4 13.9 27.1 22.8 28.4L34.5 22.4C29.5 21.3 25 20.4 20.4 19.6C17.4 19.1 16.5 17.8 16.9 16.3C17.4 14.5 20.1 13.5 23.6 13.6C27 13.7 29.8 14.9 32 16.8L36 12.5Z" fill="url(#srRibbonTop)" />
+            <path d="M12 35.5C15.5 39 20.5 40.5 26 40C33.2 39.3 38.5 34.7 38.5 29C38.5 23.6 34.1 20.9 25.2 19.6L13.5 25.6C18.5 26.7 23 27.6 27.6 28.4C30.6 28.9 31.5 30.2 31.1 31.7C30.6 33.5 27.9 34.5 24.4 34.4C21 34.3 18.2 33.1 16 31.2L12 35.5Z" fill="url(#srRibbonBot)" />
+          </svg>
+          <span class="card-brand-title">SmartRepay</span>
+        </div>
+
+        <h2 id="card-heading" class="card-heading">Welcome back</h2>
+        <p id="card-subheading" class="card-subheading">Sign in to your SmartRepay account.</p>
+
+        <div id="alert-box" class="alert-box hidden" role="status" aria-live="polite">
+          <span id="alert-text"></span>
+        </div>
+
+        <!-- 1. SIGN IN FORM -->
+        <form id="signin-form" action="/api/worker-login" method="POST" novalidate aria-labelledby="card-heading">
+          <div class="form-field">
+            <label for="login-phone" class="visually-hidden">Registered mobile number</label>
+            <div class="input-shell" id="shell-login-phone">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <span class="cc-prefix mono" aria-hidden="true">+91</span>
+              <input id="login-phone" name="phone" class="control-input mono" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required placeholder="Registered mobile number" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="login-password" class="visually-hidden">Password</label>
+            <div class="input-shell" id="shell-login-password">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input id="login-password" name="password" class="control-input pwd-input" type="password" autocomplete="current-password" enterkeyhint="done" required placeholder="Password" />
+              <button id="toggle-login-pwd" type="button" class="eye-toggle" data-target="login-password" aria-pressed="false" aria-label="Show password">
+                <svg class="icon-eye" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="forgot-row">
+            <button id="goto-reset-btn" type="button" class="link-action">Forgot password?</button>
+          </div>
+
+          <button id="login-submit" type="submit" class="cta-btn">
+            <span>Sign In</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+
+          <p class="card-footer-prompt">
+            New worker? <button id="goto-register-btn" type="button" class="link-action">Activate your account</button>
+          </p>
+        </form>
+
+        <!-- 2. ACCOUNT ACTIVATION / REGISTRATION FORM -->
+        <form id="register-form" class="hidden" action="/api/worker-register" method="POST" novalidate aria-labelledby="card-heading">
+          <div class="subview-top">
+            <span style="font-size:12px; font-weight:700; color:var(--teal-700); text-transform:uppercase; letter-spacing:0.04em;">Worker Activation</span>
+            <button id="reg-back-btn" type="button" class="link-action">← Back to Sign In</button>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-phone" class="field-label">Registered Mobile Number *</label>
+            <div class="otp-row">
+              <div class="input-shell" style="flex:1;">
+                <span class="field-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                </span>
+                <span class="cc-prefix mono" aria-hidden="true">+91</span>
+                <input id="reg-phone" name="reg_phone" class="control-input mono" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" enterkeyhint="next" required placeholder="10-digit mobile number" />
+              </div>
+              <button id="reg-otp-btn" type="button" class="otp-send-btn">Send OTP</button>
+            </div>
+          </div>
+
+          <div id="reg-dev-otp-box" class="otp-info-box hidden" role="status" aria-live="polite"></div>
+
+          <div class="form-field">
+            <label for="reg-otp" class="field-label">6-Digit Activation OTP (optional)</label>
+            <div class="input-shell">
+              <input id="reg-otp" name="reg_otp" class="control-input mono" style="padding-inline-start:14px;" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" enterkeyhint="next" placeholder="Enter 6-digit OTP (or verify after sign in)" />
+            </div>
+          </div>
+
+          <div class="grid-2-cols">
+            <div class="form-field">
+              <label for="reg-platform" class="field-label">Primary Platform *</label>
+              <div class="input-shell">
+                <select id="reg-platform" name="reg_platform" class="control-select" required>
+                  <option value="">Select platform</option>
+                  <option value="Zomato">Zomato</option>
+                  <option value="Blinkit">Blinkit</option>
+                  <option value="Swiggy">Swiggy</option>
+                  <option value="Uber">Uber</option>
+                  <option value="Ola">Ola</option>
+                  <option value="Rapido">Rapido</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="reg-partner-id" class="field-label">Platform Partner ID *</label>
+              <div class="input-shell">
+                <input id="reg-partner-id" name="reg_partner_id" class="control-input mono" style="padding-inline-start:12px; text-transform:uppercase;" type="text" autocorrect="off" spellcheck="false" enterkeyhint="next" required placeholder="Partner / Rider ID" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-password" class="field-label">Create SmartRepay Password *</label>
+            <div class="input-shell">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              </span>
+              <input id="reg-password" name="reg_password" class="control-input pwd-input" type="password" autocomplete="new-password" enterkeyhint="next" required placeholder="8+ chars (Aa1@)" />
+              <button id="toggle-reg-pwd" type="button" class="eye-toggle" data-target="reg-password" aria-pressed="false" aria-label="Show password">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-confirm" class="field-label">Confirm Password *</label>
+            <div class="input-shell">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              </span>
+              <input id="reg-confirm" name="reg_confirm" class="control-input pwd-input" type="password" autocomplete="new-password" enterkeyhint="done" required placeholder="Re-enter password" />
+              <button id="toggle-reg-confirm" type="button" class="eye-toggle" data-target="reg-confirm" aria-pressed="false" aria-label="Show confirm password">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="reg-submit" type="submit" class="cta-btn">Activate Worker Account →</button>
+        </form>
+
+        <!-- 3. FORGOT PASSWORD / OTP RESET FORM -->
+        <form id="reset-form" class="hidden" action="/api/reset-password/confirm" method="POST" novalidate aria-labelledby="card-heading">
+          <div class="subview-top">
+            <span style="font-size:12px; font-weight:700; color:var(--teal-700); text-transform:uppercase; letter-spacing:0.04em;">Password Recovery</span>
+            <button id="reset-back-btn" type="button" class="link-action">← Back to Sign In</button>
+          </div>
+
+          <div class="form-field">
+            <label for="reset-phone" class="field-label">Registered Mobile Number *</label>
+            <div class="otp-row">
+              <div class="input-shell" style="flex:1;">
+                <span class="field-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                </span>
+                <input id="reset-phone" name="reset_phone" class="control-input mono" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" enterkeyhint="next" required placeholder="10-digit mobile number" />
+              </div>
+              <button id="reset-otp-btn" type="button" class="otp-send-btn">Send OTP</button>
+            </div>
+          </div>
+
+          <div id="reset-dev-otp-box" class="otp-info-box hidden" role="status" aria-live="polite"></div>
+
+          <div class="form-field">
+            <label for="reset-otp" class="field-label">6-Digit Verification OTP *</label>
+            <div class="input-shell">
+              <input id="reset-otp" name="reset_otp" class="control-input mono" style="padding-inline-start:14px;" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" enterkeyhint="next" required placeholder="Enter 6-digit OTP" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="reset-password" class="field-label">New Password *</label>
+            <div class="input-shell">
+              <span class="field-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              </span>
+              <input id="reset-password" name="reset_password" class="control-input pwd-input" type="password" autocomplete="new-password" enterkeyhint="done" required placeholder="8+ chars (uppercase, lowercase, digit, symbol)" />
+              <button id="toggle-reset-pwd" type="button" class="eye-toggle" data-target="reset-password" aria-pressed="false" aria-label="Show new password">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="reset-submit" type="submit" class="cta-btn">Update Password →</button>
+        </form>
+
+        <div class="card-nbfc-switch">
+          <span>NBFC Underwriting Officer?</span>
+          <a href="/nbfc_login.html">Officer Sign In →</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      SmartRepay &middot; Consent-Driven Revenue-Based Repayment &middot; Platform passwords are never requested
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // Redirect already-authenticated sessions away from login cleanly
+      (async () => {
+        try {
+          const res = await fetch('/api/auth/session', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.authenticated) {
+            window.location.href = data.role === 'NBFC_OFFICER' ? '/nbfc_dashboard.html' : '/dashboard.html';
+          }
+        } catch (_) {}
+      })();
+
+      const EYE_OFF_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      const EYE_ON_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      const VIEW_META = {
+        signin: { heading: 'Welcome back', sub: 'Sign in to your SmartRepay account.' },
+        register: { heading: 'Activate your account', sub: 'Link your mobile number and primary gig platform.' },
+        reset: { heading: 'Reset password', sub: 'Verify your registered mobile number with OTP.' }
+      };
+
+      const alertBox = document.getElementById('alert-box');
+      const alertText = document.getElementById('alert-text');
+      const headingEl = document.getElementById('card-heading');
+      const subEl = document.getElementById('card-subheading');
+      const signinForm = document.getElementById('signin-form');
+      const registerForm = document.getElementById('register-form');
+      const resetForm = document.getElementById('reset-form');
+
+      function showAlert(msg, type = 'error') {
+        alertBox.className = 'alert-box ' + (type === 'success' ? 'alert-ok' : 'alert-err');
+        alertText.textContent = msg;
+      }
+
+      function hideAlert() {
+        alertBox.className = 'alert-box hidden';
+        alertText.textContent = '';
+      }
+
+      function clearDevOtpBoxes() {
+        ['reg-dev-otp-box', 'reset-dev-otp-box'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = '';
+            el.classList.add('hidden');
+          }
+        });
+      }
+
+      function renderDevOtpBox(boxEl, data) {
+        if (!boxEl) return;
+        boxEl.textContent = '';
+        if (!data || data.mode !== 'test_sink' || typeof data.dev_test_otp !== 'string' || !/^\d{6}$/.test(data.dev_test_otp)) {
+          boxEl.classList.add('hidden');
+          return;
+        }
+        const labelSpan = document.createElement('strong');
+        labelSpan.textContent = (data.dev_test_otp_label || 'DEVELOPMENT TEST OTP — NOT FOR PRODUCTION') + ': ';
+        const codeSpan = document.createElement('span');
+        codeSpan.className = 'mono';
+        codeSpan.style.fontWeight = '800';
+        codeSpan.style.fontSize = '14px';
+        codeSpan.textContent = data.dev_test_otp;
+        const noteSpan = document.createElement('span');
+        noteSpan.textContent = ' (valid 5 min)';
+        boxEl.appendChild(labelSpan);
+        boxEl.appendChild(codeSpan);
+        boxEl.appendChild(noteSpan);
+        boxEl.classList.remove('hidden');
+      }
+
+      function setFieldError(inputEl, hasError) {
+        if (!inputEl) return;
+        inputEl.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+        const shell = inputEl.closest('.input-shell');
+        if (shell) shell.classList.toggle('has-error', Boolean(hasError));
+      }
+
+      function showView(view) {
+        hideAlert();
+        clearDevOtpBoxes();
+        document.querySelectorAll('.input-shell.has-error').forEach(s => s.classList.remove('has-error'));
+        document.querySelectorAll('[aria-invalid="true"]').forEach(el => el.setAttribute('aria-invalid', 'false'));
+
+        signinForm.classList.toggle('hidden', view !== 'signin');
+        registerForm.classList.toggle('hidden', view !== 'register');
+        resetForm.classList.toggle('hidden', view !== 'reset');
+
+        const meta = VIEW_META[view] || VIEW_META.signin;
+        headingEl.textContent = meta.heading;
+        subEl.textContent = meta.sub;
+
+        const firstFocus = view === 'register'
+          ? document.getElementById('reg-phone')
+          : view === 'reset'
+            ? document.getElementById('reset-phone')
+            : document.getElementById('login-phone');
+        if (firstFocus) firstFocus.focus({ preventScroll: true });
+      }
+
+      // Wire password visibility toggles cleanly (no inline onclick)
+      document.querySelectorAll('.eye-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (!target) return;
+          const reveal = target.type === 'password';
+          target.type = reveal ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+          btn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+          btn.innerHTML = reveal ? EYE_ON_SVG : EYE_OFF_SVG;
+        });
+      });
+
+      // Clear per-field validation states immediately on input
+      document.querySelectorAll('.control-input, .control-select').forEach(ctrl => {
+        ctrl.addEventListener('input', () => setFieldError(ctrl, false));
+        ctrl.addEventListener('change', () => setFieldError(ctrl, false));
+      });
+
+      document.getElementById('goto-reset-btn').addEventListener('click', () => showView('reset'));
+      document.getElementById('goto-register-btn').addEventListener('click', () => showView('register'));
+      document.getElementById('reg-back-btn').addEventListener('click', () => showView('signin'));
+      document.getElementById('reset-back-btn').addEventListener('click', () => showView('signin'));
+
+      async function postJson(url, payload, extraHeaders = {}) {
+        const res = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, extraHeaders),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Request failed.');
+        return data;
+      }
+
+      // 1. Worker Sign In
+      signinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+        const phoneInput = document.getElementById('login-phone');
+        const pwdInput = document.getElementById('login-password');
+        const phone = phoneInput.value.replace(/\D/g, '').slice(-10);
+        const password = pwdInput.value;
+
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+          setFieldError(phoneInput, true);
+          phoneInput.focus();
+          return showAlert('Enter a valid 10-digit Indian mobile number.');
+        }
+        if (!password) {
+          setFieldError(pwdInput, true);
+          pwdInput.focus();
+          return showAlert('Enter your SmartRepay password.');
+        }
+
+        const btn = document.getElementById('login-submit');
+        btn.disabled = true;
+        btn.querySelector('span').textContent = 'Signing in...';
+        try {
+          const data = await postJson('/api/worker-login', { phone, password });
+          localStorage.setItem('smartrepay_worker', JSON.stringify(data.user));
+          localStorage.setItem('smartrepay_session_token', data.session_token);
+          localStorage.setItem('smartrepay_csrf_token', data.csrf_token || '');
+          window.location.href = '/dashboard.html';
+        } catch (err) {
+          showAlert(err.message || 'Sign in failed.');
+        } finally {
+          btn.disabled = false;
+          btn.querySelector('span').textContent = 'Sign In';
+        }
+      });
+
+      // 2. Worker Account Activation / Registration (optional signup OTP + registration)
+      document.getElementById('reg-otp-btn').addEventListener('click', async () => {
+        hideAlert();
+        const phoneEl = document.getElementById('reg-phone');
+        const phone = phoneEl.value.replace(/\D/g, '').slice(-10);
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+          setFieldError(phoneEl, true); phoneEl.focus();
+          return showAlert('Enter a valid 10-digit Indian mobile number first.');
+        }
+        const btn = document.getElementById('reg-otp-btn');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        try {
+          const data = await postJson('/api/send-otp', { phone }, { 'X-SmartRepay-Local-Dev-UI': '1' });
+          renderDevOtpBox(document.getElementById('reg-dev-otp-box'), data);
+          showAlert(data.message, 'success');
+          const otpEl = document.getElementById('reg-otp');
+          if (otpEl) otpEl.focus({ preventScroll: true });
+        } catch (err) {
+          renderDevOtpBox(document.getElementById('reg-dev-otp-box'), null);
+          showAlert(err.message || 'Failed to send activation OTP.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send OTP';
+        }
+      });
+
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+        const phoneEl = document.getElementById('reg-phone');
+        const otpEl = document.getElementById('reg-otp');
+        const platEl = document.getElementById('reg-platform');
+        const pidEl = document.getElementById('reg-partner-id');
+        const pwdEl = document.getElementById('reg-password');
+        const confEl = document.getElementById('reg-confirm');
+
+        const phone = phoneEl.value.replace(/\D/g, '').slice(-10);
+        const otp = otpEl ? otpEl.value.trim() : '';
+        const platform = platEl.value;
+        const partner_id = pidEl.value.trim().toUpperCase();
+        const password = pwdEl.value;
+        const confirm = confEl.value;
+
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+          setFieldError(phoneEl, true); phoneEl.focus();
+          return showAlert('Enter a valid 10-digit Indian mobile number.');
+        }
+        if (otp && !/^\d{6}$/.test(otp)) {
+          setFieldError(otpEl, true); otpEl.focus();
+          return showAlert('Activation OTP must be 6 digits (or leave empty to verify after sign in).');
+        }
+        if (!platform) {
+          setFieldError(platEl, true); platEl.focus();
+          return showAlert('Select your primary gig platform.');
+        }
+        if (partner_id.length < 3) {
+          setFieldError(pidEl, true); pidEl.focus();
+          return showAlert('Enter your valid platform partner ID.');
+        }
+        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}/.test(password)) {
+          setFieldError(pwdEl, true); pwdEl.focus();
+          return showAlert('Password must be 8+ characters with uppercase, lowercase, number, and symbol.');
+        }
+        if (password !== confirm) {
+          setFieldError(confEl, true); confEl.focus();
+          return showAlert('Passwords do not match.');
+        }
+
+        const btn = document.getElementById('reg-submit');
+        btn.disabled = true;
+        btn.textContent = 'Activating account...';
+        try {
+          const reqBody = { phone, platform, partner_id, password };
+          if (otp) reqBody.otp = otp;
+          const data = await postJson('/api/worker-register', reqBody);
+          clearDevOtpBoxes();
+          registerForm.reset();
+          showView('signin');
+          document.getElementById('login-phone').value = phone;
+          showAlert(`${data.message} Worker ID: ${data.worker_id}`, 'success');
+        } catch (err) {
+          showAlert(err.message || 'Activation failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Activate Worker Account →';
+        }
+      });
+
+      // 3. Forgot Password: Send OTP & Confirm Reset
+      document.getElementById('reset-otp-btn').addEventListener('click', async () => {
+        hideAlert();
+        const phoneEl = document.getElementById('reset-phone');
+        const phone = phoneEl.value.replace(/\D/g, '').slice(-10);
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+          setFieldError(phoneEl, true); phoneEl.focus();
+          return showAlert('Enter your registered 10-digit mobile number.');
+        }
+        const btn = document.getElementById('reset-otp-btn');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        try {
+          const data = await postJson('/api/reset-password/send-otp', { phone }, { 'X-SmartRepay-Local-Dev-UI': '1' });
+          renderDevOtpBox(document.getElementById('reset-dev-otp-box'), data);
+          showAlert(data.message, 'success');
+          const otpEl = document.getElementById('reset-otp');
+          if (otpEl) otpEl.focus({ preventScroll: true });
+        } catch (err) {
+          renderDevOtpBox(document.getElementById('reset-dev-otp-box'), null);
+          showAlert(err.message || 'Failed to send OTP.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send OTP';
+        }
+      });
+
+      resetForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+        const phoneEl = document.getElementById('reset-phone');
+        const otpEl = document.getElementById('reset-otp');
+        const pwdEl = document.getElementById('reset-password');
+        const phone = phoneEl.value.replace(/\D/g, '').slice(-10);
+        const otp = otpEl.value.trim();
+        const new_password = pwdEl.value;
+
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+          setFieldError(phoneEl, true); phoneEl.focus();
+          return showAlert('Enter a valid 10-digit mobile number.');
+        }
+        if (!/^\d{6}$/.test(otp)) {
+          setFieldError(otpEl, true); otpEl.focus();
+          return showAlert('Enter the 6-digit OTP.');
+        }
+        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}/.test(new_password)) {
+          setFieldError(pwdEl, true); pwdEl.focus();
+          return showAlert('New password must be 8+ characters with uppercase, lowercase, number, and symbol.');
+        }
+
+        const btn = document.getElementById('reset-submit');
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+        try {
+          const data = await postJson('/api/reset-password/confirm', { phone, otp, new_password });
+          clearDevOtpBoxes();
+          resetForm.reset();
+          showView('signin');
+          document.getElementById('login-phone').value = phone;
+          showAlert(data.message, 'success');
+        } catch (err) {
+          showAlert(err.message || 'Password update failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Update Password →';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

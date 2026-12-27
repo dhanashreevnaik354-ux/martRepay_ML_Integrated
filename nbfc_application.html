@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Case Review | SmartRepay NBFC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --navy-900: #0F766E;
+      --navy-800: #0D9488;
+      --navy-700: #115E59;
+      --teal-700: #0F766E;
+      --teal-600: #0D9488;
+      --teal-50: #F0FDFA;
+      --bg-canvas: #F7F9FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #E5E7EB;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --success-text: #15803D;
+      --success-bg: #DCFCE7;
+      --warning-text: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger-text: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --info-text: #1D4ED8;
+      --info-bg: #DBEAFE;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Bar */
+    .topbar {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--teal-700);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .back-link:hover { background: var(--teal-50); border-color: #99F6E4; }
+
+    .case-title-wrap h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .case-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-primary { background: var(--navy-900); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--navy-800); }
+    .btn-teal { background: var(--teal-700); color: #FFFFFF; }
+    .btn-teal:hover { background: var(--teal-600); }
+    .btn-outline { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+    .btn-dark-outline { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-dark-outline:hover { background: var(--bg-subtle); }
+    .btn-success { background: var(--success-text); color: #FFFFFF; }
+    .btn-warning { background: var(--warning-text); color: #FFFFFF; }
+    .btn-danger { background: var(--danger-text); color: #FFFFFF; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Container & Grid */
+    .page-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    .banner-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .alert-banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid;
+    }
+    .alert-banner.info { background: var(--info-bg); color: var(--info-text); border-color: #BFDBFE; }
+    .alert-banner.success { background: var(--success-bg); color: var(--success-text); border-color: #BBF7D0; }
+    .alert-banner.error { background: var(--danger-bg); color: var(--danger-text); border-color: #FECACA; }
+    .alert-banner.warning { background: var(--warning-bg); color: var(--warning-text); border-color: #FDE68A; }
+
+    .dossier-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      background: var(--bg-surface);
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn {
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .tab-btn.active { background: var(--navy-900); color: #FFFFFF; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Data Display */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .card-body { padding: 18px; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .kpi-k { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    .kpi-v { font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--text-primary); }
+    .kpi-s { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kv-item {
+      padding: 11px 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .kv-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .kv-val { font-size: 14px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success-text); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); }
+    .badge-neutral { background: #E2E8F0; color: #334155; }
+    .badge-teal { background: var(--teal-50); color: var(--teal-700); border: 1px solid #99F6E4; }
+    .badge-sim { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+    .badge-verified { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+
+    /* Sticky Decision Panel */
+    .decision-sticky {
+      position: sticky;
+      top: 84px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input, .select { height: 38px; }
+    .textarea { min-height: 76px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(11, 31, 58, 0.08);
+    }
+
+    /* PDF Viewer */
+    .pdf-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .doc-list-item {
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--bg-surface);
+    }
+    .doc-list-item:hover { background: var(--bg-subtle); }
+    .doc-list-item.selected { border-color: var(--teal-700); background: var(--teal-50); }
+
+    .pdf-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    .pdf-canvas-wrap {
+      border: 1px solid var(--border);
+      border-top: none;
+      background: #E2E8F0;
+      min-height: 420px;
+      max-height: 620px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+    #pdfCanvas {
+      background: #FFFFFF;
+      box-shadow: var(--shadow-md);
+      max-width: 100%;
+      height: auto;
+    }
+
+    .chart-box { position: relative; height: 260px; width: 100%; }
+
+    .timeline-item {
+      padding: 12px 14px;
+      border-left: 3px solid var(--navy-800);
+      background: var(--bg-subtle);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin-bottom: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 21, 41, 0.58);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 460px;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    @media (max-width: 1080px) {
+      .dossier-layout { grid-template-columns: 1fr; }
+      .decision-sticky { position: static; }
+      .pdf-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .page-wrap { padding: 14px; }
+      .topbar { padding: 12px 14px; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kv-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/nbfc_dashboard.html" class="back-link" style="gap:8px;">
+        <span style="width:22px;height:22px;border-radius:6px;background:var(--teal-700);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">SR</span>
+        <span>← Back to NBFC Portal</span>
+      </a>
+      <div class="case-title-wrap">
+        <h1>
+          <span class="mono" id="hdrAppId">#APP-—</span>
+          <span id="hdrApplicant">Loading Case...</span>
+          <span id="hdrStatusBadge"></span>
+        </h1>
+        <div class="case-sub" id="hdrSub">Platform &amp; Partner details loading...</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="refreshCaseBtn" class="btn btn-dark-outline btn-sm" type="button">Refresh Dossier</button>
+      <span id="hdrOfficer" style="font-size:12.5px; color:var(--text-secondary);">Officer Session</span>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div id="bannerStack" class="banner-stack"></div>
+
+    <div class="dossier-layout">
+      <!-- LEFT: 7-TAB DOSSIER -->
+      <div>
+        <div class="tabs-bar" role="tablist">
+          <button class="tab-btn active" data-tab="overview" type="button">1. Overview</button>
+          <button class="tab-btn" data-tab="personal" type="button">2. Personal Information</button>
+          <button class="tab-btn" data-tab="work" type="button">3. Work &amp; Income</button>
+          <button class="tab-btn" data-tab="documents" type="button">4. Document Verification</button>
+          <button class="tab-btn" data-tab="assessment" type="button">5. Loan Assessment</button>
+          <button class="tab-btn" data-tab="repayment" type="button">6. Repayment Plan</button>
+          <button class="tab-btn" data-tab="activity" type="button">7. Activity History</button>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="kpi-k">Requested Amount</div>
+              <div class="kpi-v mono" id="ovReqAmt">₹0</div>
+              <div class="kpi-s" id="ovTenure">Tenure: —</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-k">Rule-Based Credit Score</div>
+              <div class="kpi-v mono" id="ovRuleScore">—</div>
+              <div class="kpi-s" id="ovRiskTier">300–900 Scale</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-k">ML Predicted Net Income</div>
+              <div class="kpi-v mono" style="color:var(--teal-700);" id="ovMlNet">—</div>
+              <div class="kpi-s" id="ovMlModel">Random Forest Monthly Net</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-k">Uploaded Statements</div>
+              <div class="kpi-v mono" id="ovDocsCount">0</div>
+              <div class="kpi-s" id="ovDocsStatus">Pending: 0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Application Summary</h2>
+                <div class="card-sub">Core underwriting snapshot from SQLite loan_applications</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Loan Purpose / Reason</div><div class="kv-val" id="ovReason">—</div></div>
+                <div class="kv-item"><div class="kv-label">Assigned Institution</div><div class="kv-val" id="ovNbfc">—</div></div>
+                <div class="kv-item"><div class="kv-label">Submitted Timestamp</div><div class="kv-val mono" id="ovCreatedAt">—</div></div>
+                <div class="kv-item"><div class="kv-label">Approved / Repaid</div><div class="kv-val mono" id="ovApprovedRepaid">—</div></div>
+                <div class="kv-item"><div class="kv-label">Borrower Standing &amp; Eligible Limit</div><div class="kv-val" id="ovLimitStatus">—</div></div>
+                <div class="kv-item"><div class="kv-label">Digital Loan Agreement Status</div><div class="kv-val" id="ovAgreementStatus">—</div></div>
+              </div>
+              <div id="ovDecisionNoteBox" style="margin-top:12px; display:none;" class="kv-item">
+                <div class="kv-label">Latest NBFC Decision / Clarification Note</div>
+                <div class="kv-val" id="ovDecisionNote">—</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PERSONAL INFORMATION -->
+        <section id="tab-personal" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Borrower Identity &amp; KYC Verification</h2>
+                <div class="card-sub">Masked PII controls &amp; verification flags preserved from worker account</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Worker ID</div><div class="kv-val mono" id="perWorkerId">—</div></div>
+                <div class="kv-item"><div class="kv-label">Full Name</div><div class="kv-val" id="perName">—</div></div>
+                <div class="kv-item"><div class="kv-label">Registered Phone</div><div class="kv-val mono" id="perPhone">—</div></div>
+                <div class="kv-item"><div class="kv-label">PAN Reference (Masked)</div><div class="kv-val mono" id="perPan">—</div></div>
+                <div class="kv-item"><div class="kv-label">Platform Company Verified</div><div class="kv-val" id="perCompanyVer">—</div></div>
+                <div class="kv-item"><div class="kv-label">OTP Verification</div><div class="kv-val" id="perOtpVer">—</div></div>
+                <div class="kv-item"><div class="kv-label">Verified Platform</div><div class="kv-val" id="perPlatform">—</div></div>
+                <div class="kv-item"><div class="kv-label">Partner ID</div><div class="kv-val mono" id="perPartnerId">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Payout Bank Account &amp; Verification</h2>
+                <div class="card-sub">Separate from UPI Autopay repayment mandate · Full account number is encrypted at rest (AES-256-GCM)</div>
+              </div>
+              <div id="perBankStatusBadge"><span class="badge badge-neutral">NOT SUBMITTED</span></div>
+            </div>
+            <div class="card-body">
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Account Holder Name</div><div class="kv-val" id="perBankHolder">—</div></div>
+                <div class="kv-item"><div class="kv-label">Bank Name</div><div class="kv-val" id="perBankName">—</div></div>
+                <div class="kv-item"><div class="kv-label">Account Number (Masked)</div><div class="kv-val mono" id="perBankMasked">—</div></div>
+                <div class="kv-item"><div class="kv-label">IFSC Code</div><div class="kv-val mono" id="perBankIfsc">—</div></div>
+                <div class="kv-item"><div class="kv-label">Account Type</div><div class="kv-val" id="perBankType">—</div></div>
+                <div class="kv-item"><div class="kv-label">Name Match vs KYC</div><div class="kv-val" id="perBankNameMatch">—</div></div>
+                <div class="kv-item"><div class="kv-label">Verification Method &amp; Ref</div><div class="kv-val mono" id="perBankVerRef">—</div></div>
+                <div class="kv-item"><div class="kv-label">Verified At / Note</div><div class="kv-val" id="perBankVerMeta">—</div></div>
+              </div>
+              <div id="perBankActionBar" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:none; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input id="nbfcBankNote" type="text" placeholder="Optional officer verification / rejection note..." style="flex:1; min-width:220px; height:34px; padding:0 10px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
+                <button id="nbfcVerifyBankBtn" class="btn btn-teal btn-sm" type="button">Verify Bank Account</button>
+                <button id="nbfcRejectBankBtn" class="btn btn-danger btn-sm" type="button">Reject Bank Account</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Borrower Loan History</h2>
+                <div class="card-sub">Previous &amp; current applications for this registered phone</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>App ID</th><th>Reason</th><th>Requested</th><th>Approved</th><th>Score</th><th>Status</th><th>Date</th></tr>
+                </thead>
+                <tbody id="perHistoryBody">
+                  <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No history available.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: WORK & INCOME -->
+        <section id="tab-work" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Gig Platform Work Profile</h2>
+                <div class="card-sub">Verified activity metrics &amp; registry summary</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">Employment Status</div><div class="kv-val" id="wkStatus">—</div></div>
+                <div class="kv-item"><div class="kv-label">Joined Platform On</div><div class="kv-val mono" id="wkJoined">—</div></div>
+                <div class="kv-item"><div class="kv-label">Avg Monthly Earnings</div><div class="kv-val mono" id="wkAvgEarn">—</div></div>
+                <div class="kv-item"><div class="kv-label">Last 30 Days Active Days / Hours</div><div class="kv-val mono" id="wkDaysHours">—</div></div>
+                <div class="kv-item"><div class="kv-label">Completed Jobs / Rating</div><div class="kv-val mono" id="wkJobsRating">—</div></div>
+                <div class="kv-item"><div class="kv-label">Verified Tenure</div><div class="kv-val mono" id="wkTenureMonths">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Monthly Earnings &amp; Active Days Trend</h2>
+                <div class="card-sub">Actual monthly activity series from backend database</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-box"><canvas id="workEarningsChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Connected Gig Platform Consents</h2>
+                <div class="card-sub">Authorized platform linkages for multi-platform income consolidation (zero passwords collected)</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Platform</th><th>Partner ID</th><th>Auth Mode</th><th>Consent</th><th>Status</th><th>Last Sync</th></tr></thead>
+                <tbody id="wkPlatformConnBody"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No platform connections registered yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Dynamic Earnings &amp; Activity Feed</h2>
+                <div class="card-sub">Daily &amp; weekly platform updates, incentives, adjustments, payout delays &amp; explicit provenance</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date &amp; Platform</th><th>Period / Jobs</th><th>Active / Off</th><th>Net (Inc / Adj)</th><th>Payout &amp; Ref</th><th>Data Provenance</th></tr></thead>
+                <tbody id="wkEarningsActivityBody"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No dynamic earnings updates recorded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: DOCUMENT VERIFICATION -->
+        <section id="tab-documents" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Earnings PDF Inspection &amp; Verification</h2>
+                <div class="card-sub">Preview uploaded PDFs via PDF.js, inspect PyMuPDF extraction, and record officer review decision</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pdf-grid">
+                <!-- Left: Document List & Review Form -->
+                <div>
+                  <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Uploaded Statements</div>
+                  <div id="docListContainer"></div>
+
+                  <div id="docActionCard" style="margin-top:14px; padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--bg-subtle); display:none;">
+                    <div style="font-weight:700; font-size:13.5px; margin-bottom:8px;">Officer Document Review</div>
+                    <div id="docExtractedMeta" style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;"></div>
+                    <div class="field">
+                      <label for="docRevGross">Verified Gross (₹)</label>
+                      <input id="docRevGross" class="input" type="number" step="0.01" />
+                    </div>
+                    <div class="field">
+                      <label for="docRevDed">Verified Deductions (₹)</label>
+                      <input id="docRevDed" class="input" type="number" step="0.01" />
+                    </div>
+                    <div class="field">
+                      <label for="docRevNet">Verified Net (₹)</label>
+                      <input id="docRevNet" class="input" type="number" step="0.01" />
+                    </div>
+                    <div class="field">
+                      <label for="docRevReason">Review Note / Reason</label>
+                      <textarea id="docRevReason" class="textarea" placeholder="Enter verification remarks or clarification reason..."></textarea>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button class="btn btn-success btn-sm" type="button" onclick="submitDocReview('VERIFIED')">Verify PDF</button>
+                      <button class="btn btn-warning btn-sm" type="button" onclick="submitDocReview('CLARIFICATION_REQUIRED')">Request Clarification</button>
+                      <button class="btn btn-danger btn-sm" type="button" onclick="submitDocReview('REJECTED')">Reject PDF</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: PDF.js Viewer -->
+                <div>
+                  <div class="pdf-toolbar">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <button id="pdfPrevBtn" class="btn btn-outline btn-sm" type="button">Prev Page</button>
+                      <span id="pdfPageInfo" class="mono" style="font-size:12px;">Page 0 / 0</span>
+                      <button id="pdfNextBtn" class="btn btn-outline btn-sm" type="button">Next Page</button>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <button id="pdfZoomOutBtn" class="btn btn-outline btn-sm" type="button">−</button>
+                      <span id="pdfZoomInfo" class="mono" style="font-size:12px;">110%</span>
+                      <button id="pdfZoomInBtn" class="btn btn-outline btn-sm" type="button">+</button>
+                      <a id="pdfDownloadLink" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener" style="display:none;">Download PDF</a>
+                    </div>
+                  </div>
+                  <div class="pdf-canvas-wrap">
+                    <div id="pdfPlaceholder" style="color:var(--text-secondary); padding:40px 16px; text-align:center;">Select an uploaded PDF statement on the left to inspect it.</div>
+                    <canvas id="pdfCanvas" style="display:none;"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Document Review Audit Log</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Statement</th><th>Previous</th><th>New Status</th><th>Reason</th><th>Reviewed At</th></tr></thead>
+                <tbody id="docReviewHistoryBody">
+                  <tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No document reviews recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: LOAN ASSESSMENT -->
+        <section id="tab-assessment" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Credit Assessment &amp; Monthly Income Estimator</h2>
+                <div class="card-sub">Strictly separated underwriting review — Rule-based Credit Assessment (300–900) vs. Random Forest Monthly Income Estimator (Advisory Only)</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="kv-grid" style="margin-bottom:14px;">
+                <div class="kv-item" style="border-left:4px solid var(--navy-900);">
+                  <div class="kv-label">Credit Assessment (300–900)</div>
+                  <div class="kv-val mono" style="font-size:22px;" id="assRuleScore">—</div>
+                  <div id="assScoreBreakdown" style="font-size:12.5px; color:var(--text-secondary); margin-top:6px; line-height:1.55;">Breakdown unavailable</div>
+                </div>
+                <div class="kv-item" style="border-left:4px solid var(--teal-700);">
+                  <div class="kv-label">Monthly Income Estimator (Advisory Only)</div>
+                  <div class="kv-val mono" style="font-size:22px; color:var(--teal-700);" id="assMlIncome">—</div>
+                  <div id="assMlMeta" style="font-size:12.5px; color:var(--text-secondary); margin-top:6px; line-height:1.55;">Model details unavailable</div>
+                </div>
+              </div>
+              <div class="kv-grid">
+                <div class="kv-item"><div class="kv-label">ML Input Features Snapshot</div><div class="kv-val mono" style="font-size:12.5px;" id="assMlInputs">—</div></div>
+                <div class="kv-item"><div class="kv-label">Assessment Provenance / Source Note</div><div class="kv-val" style="font-size:13px;" id="assSourceNote">—</div></div>
+              </div>
+              <div id="assProgressiveLimitBox" style="margin-top:14px; padding:12px 14px; border-radius:8px; border:1px solid var(--border); border-left:4px solid var(--navy-900); background:#F8FAFC; font-size:12.5px; line-height:1.6;">
+                <strong>Internal SmartRepay Repayment Score &amp; Progressive Limit:</strong> Loading...
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: REPAYMENT PLAN -->
+        <section id="tab-repayment" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Income-Based Flexible Repayment Recommendation</h2>
+                <div class="card-sub">Standard Recommended vs. Flexible Lower Installment Option with No-Double-Deduction Safeguard</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="kv-grid" style="margin-bottom:16px;">
+                <div class="kv-item"><div class="kv-label">Max Affordable Monthly Repayment</div><div class="kv-val mono" id="repMaxAfford">—</div></div>
+                <div class="kv-item"><div class="kv-label">Affordability Fit</div><div class="kv-val" id="repFit">—</div></div>
+                <div class="kv-item"><div class="kv-label">Standard Monthly / Weekly Plan</div><div class="kv-val mono" id="repStdOpt">—</div></div>
+                <div class="kv-item"><div class="kv-label">Flexible Lower Monthly / Weekly Option</div><div class="kv-val mono" style="color:var(--teal-700);" id="repFlexOpt">—</div></div>
+              </div>
+              <div class="kv-item" style="margin-bottom:16px; border-left:4px solid var(--teal-700);">
+                <div class="kv-label">Smart Flexible Repayment</div>
+                <div id="caseAlgo3Box" style="font-size:12.5px; line-height:1.55; margin-top:6px;">Loading Smart Flexible Repayment details...</div>
+              </div>
+              <div class="kv-item" style="margin-bottom:16px; border-left:4px solid #D97706; background:#FFFBEB;">
+                <div class="kv-label">Live Synthetic Activity &amp; Adaptive Preview <span class="badge badge-warning">SYNTHETIC DEMO DATA</span></div>
+                <div id="caseSynSummaryBox" style="font-size:12.5px; line-height:1.55; margin-top:6px;">Waiting for worker-specific synthetic events...</div>
+                <div class="table-wrap" style="margin-top:10px; max-height:220px; overflow-y:auto;">
+                  <table>
+                    <thead><tr><th>Time</th><th>Platform &amp; Event</th><th>Gross / Inc / Ded / Net</th><th>Payout</th><th>Prev → Revised Preview</th><th>Reason</th></tr></thead>
+                    <tbody id="caseSynEventsBody"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No worker-specific synthetic events yet.</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="kv-item" style="margin-bottom:16px;">
+                <div class="kv-label">Mandate &amp; Collection Policy</div>
+                <div class="kv-val" style="font-size:13px;" id="repMandateInfo">No mandate authorized yet.</div>
+                <div id="repAutopayActionBar" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;"></div>
+                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; color:var(--text-secondary); cursor:pointer;">
+                  <input id="caseSimOverrideWait" type="checkbox" checked />
+                  <span>Allow immediate simulator debit execution (bypass 48-hour weekly PDN wait in local demo)</span>
+                </label>
+              </div>
+              <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                  <thead><tr><th>Cycle &amp; Seq</th><th>Mode</th><th>Requested</th><th>PDN Status &amp; Debit Date</th><th>Debit Status</th><th>Actions / Txn</th></tr></thead>
+                  <tbody id="repCaseColReqsBody">
+                    <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No Pre-Debit Notices issued yet for this loan.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Ver / #</th><th>Due Date</th><th>Recommended</th><th>Flexible Min</th><th>Option Type</th><th>Status</th></tr></thead>
+                  <tbody id="repScheduleBody">
+                    <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No installment schedule generated yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">PayU UPI Autopay &amp; Settlement Ledger</h2>
+                <div class="card-sub">Payment capture status vs separate NBFC settlement reference (UTR) for this loan</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cycle Date</th><th>Mode</th><th>Provider Payment ID</th><th>Requested / Collected</th><th>Payment Status</th><th>Settlement / UTR</th><th>Note</th></tr></thead>
+                <tbody id="repTxLedgerBody">
+                  <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No repayment transactions recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Automatic Adaptive Repayment Audit History</h2>
+                <div class="card-sub">Traceable record of every backend recalculation triggered by verified/simulated earnings updates</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Triggering Earnings</th><th>Previous -> Revised</th><th>Capacity Change</th><th>Type</th><th>Rule Reason</th></tr></thead>
+                <tbody id="repAdjustmentsBody">
+                  <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No automatic adjustments recorded yet for this loan.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: ACTIVITY HISTORY -->
+        <section id="tab-activity" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Complete Case Timeline &amp; Audit Trail</h2>
+                <div class="card-sub">Chronological log of worker submissions, PDF uploads, NBFC reviews, and servicing actions</div>
+              </div>
+            </div>
+            <div class="card-body" id="activityTimeline">
+              <div style="color:var(--text-muted);">Loading timeline...</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: STICKY DECISION PANEL -->
+      <aside class="decision-sticky">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Underwriting Decision</h2>
+              <div class="card-sub">Record NBFC decision &amp; sanction terms</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="decPrecheckBox" style="margin-bottom:12px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg-subtle); font-size:12px;"></div>
+            <form id="decisionForm">
+              <div class="field">
+                <label for="decApprovedAmt">Sanctioned / Approved Amount (₹)</label>
+                <input id="decApprovedAmt" class="input" type="number" min="1000" max="100000" step="100" required />
+              </div>
+              <div class="field">
+                <label for="decTenure">Approved Tenure (Months)</label>
+                <input id="decTenure" class="input" type="number" min="1" max="24" required />
+              </div>
+              <div class="field">
+                <label for="decRepayMode">Repayment Mode</label>
+                <select id="decRepayMode" class="select">
+                  <option value="INCOME_LINKED">INCOME_LINKED (Adaptive Default)</option>
+                  <option value="DYNAMIC">DYNAMIC (Income-Linked %)</option>
+                  <option value="STATIC">STATIC (Standard Installment)</option>
+                </select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="field">
+                  <label for="decRatePct">Collection Rate (%)</label>
+                  <input id="decRatePct" class="input" type="number" step="0.5" min="5" max="45" value="15" />
+                </div>
+                <div class="field">
+                  <label for="decCycleCap">Max Cycle Cap (₹)</label>
+                  <input id="decCycleCap" class="input" type="number" step="100" min="500" max="25000" value="3500" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="decNote">Officer Decision / Clarification Note</label>
+                <textarea id="decNote" class="textarea" placeholder="Enter underwriting rationale or clarification instructions..." required></textarea>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <button class="btn btn-success" type="button" onclick="promptDecision('APPROVED')">Approve Loan</button>
+                <button class="btn btn-danger" type="button" onclick="promptDecision('REJECTED')">Reject Loan</button>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button class="btn btn-outline" type="button" onclick="promptDecision('UNDER_REVIEW')">Under Review</button>
+                <button class="btn btn-warning" type="button" onclick="promptDecision('CLARIFICATION_REQUESTED')">Ask Clarification</button>
+              </div>
+            </form>
+
+            <div id="disburseBox" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:none;">
+              <div id="disburseReadinessNote" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Loan is APPROVED. Verify terms &amp; bank mandate before crediting funds:</div>
+              <button id="disburseBtn" class="btn btn-teal" style="width:100%;" type="button">Disburse Funds &amp; Credit Borrower</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="modalTitle">Confirm Underwriting Decision</h3>
+      </div>
+      <div class="card-body">
+        <p id="modalMessage" style="margin-top:0; color:var(--text-secondary);"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button id="modalCancelBtn" class="btn btn-outline" type="button">Cancel</button>
+          <button id="modalConfirmBtn" class="btn btn-primary" type="button">Confirm &amp; Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const CASE_STATE = {
+      appId: 0,
+      csrfToken: '',
+      data: null,
+      selectedStmtId: null,
+      pendingDecision: null,
+      workChart: null,
+      pdfDoc: null,
+      pdfPage: 1,
+      pdfScale: 1.1
+    };
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fmtINR(v) {
+      return '₹' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+    function provenanceBadge(src) {
+      const s = String(src || '').toUpperCase();
+      if (s === 'LIVE_PLATFORM_API') return '<span class="badge badge-teal">Live Platform Data</span>';
+      if (s === 'UPLOADED_PDF_NBFC_VERIFIED' || s === 'VERIFIED_PDF' || s === 'PDF_UPLOAD' || s === 'VERIFIED') {
+        return '<span class="badge badge-verified">Verified Statement</span>';
+      }
+      if (s === 'MODEL_PREDICTION') return '<span class="badge badge-info">Model Prediction</span>';
+      if (s.includes('SIMULATED')) return '<span class="badge badge-sim">Simulated Test Data</span>';
+      return `<span class="badge badge-neutral">${esc(src || 'Verified Record')}</span>`;
+    }
+    function statusBadge(s) {
+      const u = String(s || 'UNKNOWN').toUpperCase();
+      if (['APPROVED', 'VERIFIED', 'ACTIVE', 'DISBURSED', 'PAID', 'CAPTURED', 'SETTLED', 'SIMULATED_CAPTURED', 'SIMULATED_SETTLED'].includes(u)) return `<span class="badge badge-success">${esc(u)}</span>`;
+      if (['PENDING', 'UNDER_REVIEW', 'PENDING_NBFC_REVIEW', 'PENDING_AUTHORIZATION', 'PENDING_SIMULATED_AUTHORIZATION', 'PENDING_SETTLEMENT', 'READY_FOR_DEBIT', 'PDN_SENT', 'SIMULATED_PENDING'].includes(u)) return `<span class="badge badge-warning">${esc(u)}</span>`;
+      if (['CLARIFICATION_REQUESTED', 'CLARIFICATION_REQUIRED', 'PAUSED', 'DEFERRED'].includes(u)) return `<span class="badge badge-info">${esc(u)}</span>`;
+      if (['REJECTED', 'FAILED', 'SIMULATED_FAILED', 'REVOKED', 'EXPIRED'].includes(u)) return `<span class="badge badge-danger">${esc(u)}</span>`;
+      return `<span class="badge badge-neutral">${esc(u)}</span>`;
+    }
+
+    function showBanner(msg, type = 'info') {
+      const s = document.getElementById('bannerStack');
+      const div = document.createElement('div');
+      div.className = `alert-banner ${type}`;
+      div.innerHTML = `<span>${esc(msg)}</span><button type="button" class="btn btn-outline btn-sm" style="height:24px;padding:0 8px;" onclick="this.parentElement.remove()">Dismiss</button>`;
+      s.prepend(div);
+      setTimeout(() => { if (div.parentElement) div.remove(); }, 7000);
+    }
+
+    async function apiJson(url, opts = {}) {
+      const headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+      if (opts.method && opts.method.toUpperCase() !== 'GET') {
+        headers['Content-Type'] = 'application/json';
+        if (CASE_STATE.csrfToken) headers['X-CSRF-Token'] = CASE_STATE.csrfToken;
+      }
+      const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body, credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        if (!url.includes('/api/auth/session')) window.location.href = '/nbfc_login.html';
+        throw new Error(data.error || 'Authentication required');
+      }
+      if (!res.ok || data.success === false) {
+        throw new Error(data.error || data.message || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function switchTab(name) {
+      const valid = ['overview', 'personal', 'work', 'documents', 'assessment', 'repayment', 'activity'];
+      if (!valid.includes(name)) name = 'overview';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+      if (name === 'work') renderWorkChart();
+    }
+
+    function renderCase() {
+      const d = CASE_STATE.data;
+      if (!d) return;
+      const app = d.application || {};
+      const worker = d.worker || {};
+      const wp = d.work_profile || {};
+      const cs = d.credit_score_info || {};
+      const ia = d.income_assessment || {};
+      const rec = d.repayment_recommendation || {};
+      const stmts = d.earnings_statements || [];
+
+      document.getElementById('hdrAppId').textContent = `#APP-${app.id}`;
+      document.getElementById('hdrApplicant').textContent = app.applicant_name || 'Applicant';
+      document.getElementById('hdrStatusBadge').innerHTML = statusBadge(app.status);
+      document.getElementById('hdrSub').textContent = `${app.platform || 'Platform'} · Partner ID: ${app.partner_id || '—'} · Assigned: ${app.assigned_nbfc || 'SmartRepay Demo Finance'}`;
+
+      // Overview
+      document.getElementById('ovReqAmt').textContent = fmtINR(app.requested_amount);
+      document.getElementById('ovTenure').textContent = `Requested Tenure: ${app.tenure_months || 3} months`;
+      document.getElementById('ovRuleScore').textContent = `${app.ai_credit_score || cs.score || '—'} / 900`;
+      document.getElementById('ovRiskTier').textContent = `Tier: ${cs.risk_tier || app.risk_tier || 'Standard'}`;
+      const mlNet = ia.estimated_monthly_net_income || app.predicted_net_income;
+      document.getElementById('ovMlNet').textContent = mlNet ? fmtINR(mlNet) : 'Not Computed';
+      document.getElementById('ovMlModel').textContent = ia.model_version || 'smartrepay-rf-income';
+      document.getElementById('ovDocsCount').textContent = stmts.length;
+      const pendingDocs = stmts.filter(s => s.verification_status === 'PENDING_NBFC_REVIEW').length;
+      document.getElementById('ovDocsStatus').textContent = `Pending review: ${pendingDocs}`;
+      document.getElementById('ovReason').textContent = app.loan_reason || '—';
+      document.getElementById('ovNbfc').textContent = app.assigned_nbfc || 'SmartRepay Demo Finance';
+      document.getElementById('ovCreatedAt').textContent = app.created_at || '—';
+      document.getElementById('ovApprovedRepaid').textContent = `${fmtINR(app.approved_amount || 0)} approved / ${fmtINR(app.amount_repaid || 0)} repaid`;
+
+      const lim = d.limit_assessment || null;
+      const ag = d.agreement_details || null;
+      const ovLimEl = document.getElementById('ovLimitStatus');
+      if (ovLimEl) {
+        ovLimEl.innerHTML = lim
+          ? `${esc(lim.borrower_status_label)} · Max Eligible: <strong class="mono">${fmtINR(lim.eligible_max_limit)}</strong> · Internal Score: <strong class="mono">${esc(lim.internal_repayment_score)}/100</strong>`
+          : '—';
+      }
+      const ovAgEl = document.getElementById('ovAgreementStatus');
+      if (ovAgEl) {
+        ovAgEl.innerHTML = ag
+          ? (ag.accepted
+              ? `${statusBadge('ACCEPTED')} <span class="mono" style="font-size:12px;">${esc(ag.agreement_version)} · ${esc(ag.accepted_at || '')}</span>`
+              : `${statusBadge('PENDING')} <span style="font-size:12px;">Version ${esc(ag.agreement_version)} · Total Repayment ${fmtINR(ag.total_repayment_amount)}</span>`)
+          : '—';
+      }
+      const assLimBox = document.getElementById('assProgressiveLimitBox');
+      if (assLimBox) {
+        if (lim) {
+          const bdHtml = (lim.factor_breakdown || []).map(f =>
+            `<div>• <strong>${esc(f.factor)}:</strong> ${esc(f.points_awarded)} / ${esc(f.weight_max)} pts — ${esc(f.detail)}</div>`
+          ).join('');
+          assLimBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <div><strong>Internal SmartRepay Repayment Score (0–100):</strong> <span class="mono">${esc(lim.internal_repayment_score)} / 100 (${esc(lim.score_label)})</span></div>
+              <div><strong>Eligible Max Limit:</strong> <span class="mono">${fmtINR(lim.eligible_max_limit)}</span> · <strong>${esc(lim.borrower_status_label)}</strong></div>
+            </div>
+            <div style="color:var(--text-secondary); margin-bottom:6px;">${esc(lim.limit_reason)}</div>
+            <div style="margin-bottom:6px;"><strong>Repayment History:</strong> Completed: <strong>${esc(lim.completed_loans_count)}</strong> · On-Time: <strong>${esc(lim.on_time_repayments_count)}</strong> · Missed/Overdue: <strong>${esc(lim.missed_or_overdue_count)}</strong> · Outstanding: <strong>${fmtINR(lim.outstanding_balance || 0)}</strong> · Hardship Deferrals Excluded: <strong>${esc(lim.hardship_deferrals_excluded_count)}</strong></div>
+            ${bdHtml}
+            <div style="margin-top:6px; font-size:11.5px; color:var(--text-muted);">${esc(lim.score_disclaimer)} ${esc(lim.purpose_distinction)}</div>
+          `;
+        } else {
+          assLimBox.textContent = 'Internal repayment score unavailable for legacy unlinked application.';
+        }
+      }
+
+      const noteTxt = app.decision_note || app.clarification_note;
+      const noteBox = document.getElementById('ovDecisionNoteBox');
+      if (noteTxt) {
+        noteBox.style.display = 'block';
+        document.getElementById('ovDecisionNote').textContent = noteTxt;
+      } else {
+        noteBox.style.display = 'none';
+      }
+
+      // Personal Info
+      document.getElementById('perWorkerId').textContent = worker.worker_id_label || app.worker_id_label || '—';
+      document.getElementById('perName').textContent = worker.full_name || app.applicant_name || '—';
+      document.getElementById('perPhone').textContent = worker.phone || app.phone || '—';
+      document.getElementById('perPan').textContent = worker.pan_masked || app.pan_masked || 'Not Provided';
+      document.getElementById('perCompanyVer').innerHTML = statusBadge(worker.company_verified ? 'VERIFIED' : 'PENDING');
+      document.getElementById('perOtpVer').innerHTML = statusBadge(worker.otp_verified ? 'VERIFIED' : 'PENDING');
+      document.getElementById('perPlatform').textContent = worker.verified_platform || app.platform || '—';
+      document.getElementById('perPartnerId').textContent = worker.verified_partner_id || app.partner_id || '—';
+
+      const bankAcc = d.bank_account || null;
+      const bankBadgeEl = document.getElementById('perBankStatusBadge');
+      const bankActionBar = document.getElementById('perBankActionBar');
+      if (bankBadgeEl) {
+        bankBadgeEl.innerHTML = bankAcc ? statusBadge(bankAcc.verification_status || 'PENDING_VERIFICATION') : '<span class="badge badge-neutral">NOT SUBMITTED</span>';
+      }
+      if (bankAcc) {
+        document.getElementById('perBankHolder').textContent = bankAcc.account_holder_name || '—';
+        document.getElementById('perBankName').textContent = bankAcc.bank_name || '—';
+        document.getElementById('perBankMasked').textContent = bankAcc.account_number_masked || '—';
+        document.getElementById('perBankIfsc').textContent = bankAcc.ifsc_code || '—';
+        document.getElementById('perBankType').textContent = bankAcc.account_type || 'SAVINGS';
+        document.getElementById('perBankNameMatch').innerHTML = statusBadge(bankAcc.name_match_status || 'UNCHECKED');
+        document.getElementById('perBankVerRef').textContent = `${bankAcc.verification_method || 'PENDING'} · ${bankAcc.verification_reference || '—'}`;
+        document.getElementById('perBankVerMeta').textContent = bankAcc.verified_at
+          ? `${bankAcc.verified_at}${bankAcc.verification_note ? ' — ' + bankAcc.verification_note : ''}`
+          : (bankAcc.rejection_reason || bankAcc.verification_note || 'Awaiting verification');
+        if (bankActionBar) bankActionBar.style.display = 'flex';
+      } else {
+        document.getElementById('perBankHolder').textContent = '—';
+        document.getElementById('perBankName').textContent = '—';
+        document.getElementById('perBankMasked').textContent = 'Not Submitted';
+        document.getElementById('perBankIfsc').textContent = '—';
+        document.getElementById('perBankType').textContent = '—';
+        document.getElementById('perBankNameMatch').textContent = '—';
+        document.getElementById('perBankVerRef').textContent = '—';
+        document.getElementById('perBankVerMeta').textContent = 'Borrower has not submitted payout bank details yet.';
+        if (bankActionBar) bankActionBar.style.display = 'none';
+      }
+
+      const hist = d.loan_history || [];
+      document.getElementById('perHistoryBody').innerHTML = hist.length
+        ? hist.map(h => `
+            <tr>
+              <td class="mono"><a href="/nbfc_application.html?id=${encodeURIComponent(h.id)}">#APP-${esc(h.id)}</a></td>
+              <td>${esc(h.loan_reason || '—')}</td>
+              <td class="mono">${fmtINR(h.requested_amount)}</td>
+              <td class="mono">${fmtINR(h.approved_amount || 0)}</td>
+              <td class="mono">${esc(h.ai_credit_score || '—')}</td>
+              <td>${statusBadge(h.status)}</td>
+              <td class="mono" style="font-size:12px;">${esc(h.created_at || '')}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No loan history found.</td></tr>';
+
+      // Work & Income
+      document.getElementById('wkStatus').textContent = wp.employment_status || 'ACTIVE';
+      document.getElementById('wkJoined').textContent = wp.joined_on || '—';
+      document.getElementById('wkAvgEarn').textContent = wp.avg_monthly_earnings ? fmtINR(wp.avg_monthly_earnings) : '—';
+      document.getElementById('wkDaysHours').textContent = `${wp.working_days_30 ?? '—'} days / ${wp.active_hours_30 ?? '—'} hrs`;
+      document.getElementById('wkJobsRating').textContent = `${wp.completed_jobs ?? '—'} jobs · ★ ${wp.average_rating ?? '—'}`;
+      document.getElementById('wkTenureMonths').textContent = `${app.work_months ?? '—'} months`;
+
+      // Documents
+      renderDocumentsTab(stmts, d.document_review_history || []);
+
+      // Assessment
+      document.getElementById('assRuleScore').textContent = `${cs.score || app.ai_credit_score || '—'} / 900 (${cs.risk_tier || app.risk_tier || 'Standard'})`;
+      const bd = cs.breakdown || {};
+      const csIn = cs.inputs || {};
+      document.getElementById('assScoreBreakdown').innerHTML = Object.keys(bd).length
+        ? `<div>Base: <strong>${esc(bd.base ?? 300)}</strong></div>
+           <div>Work Tenure (${esc(csIn.work_months ?? app.work_months ?? 0)} mo): <strong>+${esc(bd.tenure_points ?? 0)} / 180</strong></div>
+           <div>Avg Monthly Income (${fmtINR(csIn.avg_monthly_earnings ?? 0)}): <strong>+${esc(bd.income_points ?? 0)} / 180</strong></div>
+           <div>Completed Jobs (${esc(csIn.completed_jobs ?? 0)}): <strong>+${esc(bd.jobs_points ?? 0)} / 120</strong></div>
+           <div>Worker Rating (${esc(csIn.average_rating ?? 0)} / 5): <strong>+${esc(bd.rating_points ?? 0)} / 120</strong></div>`
+        : 'Computed via SmartRepay Rule Engine (tenure, earnings, completed jobs, platform rating).';
+      document.getElementById('assMlIncome').textContent = mlNet ? `${fmtINR(mlNet)} / month` : 'Pending ML Prediction';
+      document.getElementById('assMlMeta').innerHTML =
+        `<div><strong>Model:</strong> ${esc(ia.model_version || 'smartrepay-rf-income')} · <strong>Status:</strong> ${esc(ia.assessment_status || 'RECORDED')}</div>` +
+        `<div><strong>Affordability Fit:</strong> ${esc(rec.affordability_fit || 'Calculated')} · <strong>Indicative Plan:</strong> ${rec.recommended_monthly_repayment_inr ? fmtINR(rec.recommended_monthly_repayment_inr) + '/mo' : '—'}</div>` +
+        `<div style="color:var(--teal-800);margin-top:3px;"><em>Advisory prediction only — NOT verified earnings.</em></div>`;
+      let mlFeatHtml = ia.input_json || 'No ML input vector recorded for this application.';
+      if (ia.input_json) {
+        try {
+          const obj = JSON.parse(ia.input_json);
+          mlFeatHtml = Object.entries(obj).map(([k, v]) => `${esc(k)}=<strong>${esc(v)}</strong>`).join(' · ');
+        } catch (_) {}
+      }
+      document.getElementById('assMlInputs').innerHTML = mlFeatHtml;
+      document.getElementById('assSourceNote').textContent = ia.source_note || 'Random Forest Regressor trained on gig worker monthly net income drivers.';
+
+      // Repayment Plan
+      document.getElementById('repMaxAfford').textContent = rec.max_affordable_monthly_inr ? `${fmtINR(rec.max_affordable_monthly_inr)} / mo` : '—';
+      document.getElementById('repFit').textContent = rec.affordability_fit || 'Calculated during assessment';
+      document.getElementById('repStdOpt').textContent = rec.recommended_monthly_repayment_inr
+        ? `${fmtINR(rec.recommended_monthly_repayment_inr)}/mo (${fmtINR(rec.recommended_weekly_repayment_inr || 0)}/wk)`
+        : '—';
+      document.getElementById('repFlexOpt').textContent = rec.flexible_lower_monthly_option_inr
+        ? `${fmtINR(rec.flexible_lower_monthly_option_inr)}/mo (${fmtINR(rec.flexible_lower_weekly_option_inr || 0)}/wk)`
+        : '—';
+
+      const m = d.repayment_mandate;
+      const adjsForCase = d.repayment_adjustments || [];
+      const latestCaseAdj = adjsForCase[0] || null;
+      const colReqsCase = d.collection_requests || [];
+      const repTxsCase = d.repayment_transactions || [];
+      const algo3Box = document.getElementById('caseAlgo3Box');
+      if (algo3Box) {
+        let cBkd = {};
+        if (latestCaseAdj && latestCaseAdj.calculation_breakdown_json) {
+          try { cBkd = JSON.parse(latestCaseAdj.calculation_breakdown_json); } catch (_) {}
+        }
+        const cRate = Number(cBkd.applied_rate_pct || app.collection_rate_pct || 10);
+        const cCap = Number(cBkd.max_cycle_cap || app.max_collection_amount || 600);
+        const cAff = cBkd.monthly_afford_weekly_cap != null ? fmtINR(cBkd.monthly_afford_weekly_cap) : `${esc(app.affordability_cap_pct || 25)}% policy`;
+        const cWkEq = cBkd.weekly_equivalent_income != null ? Number(cBkd.weekly_equivalent_income) : null;
+        const cRaw = cBkd.raw_capacity != null ? Number(cBkd.raw_capacity) : null;
+        const cCur = Number(app.current_repayment_amount != null ? app.current_repayment_amount : cCap);
+        const cPrev = Number(app.previous_repayment_amount != null ? app.previous_repayment_amount : cCur);
+        const cRem = Number(app.remaining_balance != null ? app.remaining_balance : Math.max(0, Number(app.approved_amount || app.requested_amount || 0) - Number(app.amount_repaid || 0)));
+        const lCol = colReqsCase[0] || null;
+        const lTx = repTxsCase.find(t => String(t.status || '').toUpperCase() !== 'DISBURSEMENT_CREDITED') || null;
+        const formulaLine = cWkEq != null
+          ? `min(Weekly Equivalent ${fmtINR(cWkEq)} × ${cRate}% = ${fmtINR(cRaw)}, Max Cycle Cap ${fmtINR(cCap)}, Affordability Ceiling ${cAff}, Balance ${fmtINR(cRem)}) = ${fmtINR(cCur)}`
+          : `Baseline schedule capped at ${fmtINR(cCap)} (Remaining balance: ${fmtINR(cRem)}).`;
+        algo3Box.innerHTML = `
+          <div><strong>Verified Earnings Used:</strong> ${latestCaseAdj ? `${fmtINR(latestCaseAdj.earnings_amount || 0)} (${esc(latestCaseAdj.trigger_period_type || 'CYCLE')} · ${esc(latestCaseAdj.trigger_data_source || 'VERIFIED')})` : 'None yet — Baseline schedule (initial cap, not an earnings-based adjustment)'}</div>
+          <div><strong>Parameters:</strong> Rate <strong>${esc(cRate)}%</strong> · Affordability Ceiling <strong>${esc(cAff)}</strong> · Max Cycle Cap <strong>${fmtINR(cCap)}</strong> · Remaining Balance <strong>${fmtINR(cRem)}</strong></div>
+          <div><strong>Formula &amp; Result:</strong> <span class="mono">${esc(formulaLine)}</span></div>
+          <div><strong>Previous → Revised Due:</strong> <span class="mono">${fmtINR(cPrev)} → <strong>${fmtINR(cCur)}</strong></span> ${latestCaseAdj ? statusBadge(latestCaseAdj.adjustment_type) : '<span class="badge badge-neutral">BASELINE SCHEDULE</span>'}</div>
+          <div><strong>Reason:</strong> ${esc((latestCaseAdj && latestCaseAdj.adjustment_reason) || app.last_adjustment_reason || 'Baseline schedule active (no verified earnings adjustment yet).')}</div>
+          <div><strong>Autopay Status:</strong> PDN ${lCol ? `${statusBadge(lCol.pdn_status)}${String(lCol.environment_mode).toUpperCase() === 'SIMULATED' ? ' <span class="badge badge-warning">SIMULATED</span>' : ''}` : 'None'} · Payment ${lTx ? `${statusBadge(lTx.status)}${String(lTx.environment_mode).toUpperCase() === 'SIMULATED' ? ' <span class="badge badge-warning">SIMULATED</span>' : ''}` : 'Pending'}</div>`;
+      }
+
+      const synCaseBox = document.getElementById('caseSynSummaryBox');
+      const synCaseBody = document.getElementById('caseSynEventsBody');
+      const synData = d.synthetic_simulation || null;
+      if (synCaseBox && synCaseBody) {
+        if (synData) {
+          const stSyn = synData.state || {};
+          synCaseBox.innerHTML = `
+            <div><strong>1-Day Earnings:</strong> <span class="mono">${fmtINR(synData.today_total_net || 0)}</span> (${esc(synData.today_jobs || 0)} jobs · Gross ${fmtINR(synData.today_gross || 0)} · Inc ${fmtINR(synData.today_incentives || 0)} · Ded ${fmtINR(synData.today_deductions || 0)}) · <strong>Ability:</strong> ${statusBadge(synData.ability_to_pay_status || 'AWAITING_EVENTS')}</div>
+            <div><strong>Weekly Synthetic Net (Week ${esc(synData.sim_week_number || 1)}, Day ${esc(synData.sim_day_number || 1)}/7):</strong> <span class="mono">${fmtINR(synData.weekly_total_net || 0)}</span> · <strong>Final Weekly Due Preview:</strong> <span class="mono" style="color:var(--teal-700);font-weight:700;">${fmtINR(synData.final_weekly_repayment || 0)}</span> · <small>Updated: ${esc(stSyn.last_event_at || 'Live')}</small></div>`;
+          const sEvs = synData.recent_events || [];
+          synCaseBody.innerHTML = sEvs.length
+            ? sEvs.map(ev => {
+                const isPay = ['PAYOUT_SETTLED', 'PAYOUT_FAILED'].includes(String(ev.event_type || '').toUpperCase());
+                const prevTxt = isPay
+                  ? 'Reconciled (No Double-Count)'
+                  : (ev.revised_repayment_preview != null ? `${fmtINR(ev.prev_repayment_preview || 0)} → ${fmtINR(ev.revised_repayment_preview)} (${esc(ev.adjustment_type || '')})` : '—');
+                return `
+                  <tr>
+                    <td class="mono" style="font-size:11.5px;">${esc(ev.activity_date)}<br><small>${esc(ev.created_at || '')}</small></td>
+                    <td><span class="badge badge-neutral" style="font-size:10px;">${esc(ev.event_type || 'DELIVERY_COMPLETED')}</span><br><strong>${esc(ev.platform)}</strong></td>
+                    <td class="mono" style="font-size:11.5px;">G:${fmtINR(ev.gross_earnings)} I:${fmtINR(ev.incentives_amount || 0)}<br>D:${fmtINR(ev.deductions_amount)} <strong>N:${fmtINR(ev.net_earnings)}</strong></td>
+                    <td>${statusBadge(ev.settlement_status || 'ACCRUED')}</td>
+                    <td class="mono" style="font-size:11.5px;">${prevTxt}</td>
+                    <td style="font-size:11.5px;">${esc(ev.adjustment_reason || '—')}</td>
+                  </tr>`;
+              }).join('')
+            : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No worker-specific synthetic events yet.</td></tr>';
+        } else {
+          synCaseBox.textContent = 'Synthetic simulation summary unavailable for this case.';
+        }
+      }
+      document.getElementById('repMandateInfo').innerHTML = m
+        ? `${esc(m.provider_name || 'DEMO')} (${esc(m.environment_mode || 'DEMO')}) · Status: ${statusBadge(m.status)} · Ref: <span class="mono">${esc(m.provider_mandate_id || m.provider_txnid || m.provider_reference || 'Pending')}</span> · Rate: ${esc(m.collection_rate_pct || 10)}% · Max Cap: ${fmtINR(m.max_debit_per_cycle || app.max_collection_amount || 600)} · Current Adaptive Due: <strong>${fmtINR(app.current_repayment_amount || 0)}</strong> · Valid: ${esc(m.valid_from || '—')} to ${esc(m.valid_until || '—')}`
+        : 'Worker has not authorized a repayment mandate yet.';
+
+      const actionBar = document.getElementById('repAutopayActionBar');
+      const repTxs = d.repayment_transactions || [];
+      if (actionBar) {
+        if (!m) {
+          actionBar.innerHTML = '';
+        } else {
+          const prov = String(m.provider_name || '').toUpperCase();
+          const st = String(m.status || '').toUpperCase();
+          const appNum = Number(app.id);
+          const hasPendingSimSettle = repTxs.some(t => String(t.provider_name || '').toUpperCase() === 'LOCAL_PAYMENT_SIMULATOR' && String(t.settlement_status || '').toUpperCase() === 'PENDING_SETTLEMENT');
+          let btns = '';
+          if (prov === 'LOCAL_PAYMENT_SIMULATOR') {
+            if (st === 'ACTIVE') btns += `<button class="btn btn-primary btn-sm" type="button" onclick="caseSendSimPdn(${appNum})">Send Adaptive PDN (Sim)</button>`;
+            if (st === 'ACTIVE') btns += `<button class="btn btn-outline btn-sm" type="button" onclick="caseSimMandateAction(${appNum}, 'PAUSE')">Pause (Sim)</button>`;
+            if (st === 'PAUSED') btns += `<button class="btn btn-teal btn-sm" type="button" onclick="caseSimMandateAction(${appNum}, 'RESUME')">Resume (Sim)</button>`;
+            btns += `<button class="btn btn-outline btn-sm" type="button" onclick="caseSimMandateAction(${appNum}, 'SYNC')">Sync</button>`;
+            if (st !== 'REVOKED') btns += `<button class="btn btn-danger btn-sm" type="button" onclick="caseSimMandateAction(${appNum}, 'REVOKE')">Revoke</button>`;
+            if (hasPendingSimSettle) btns += `<button class="btn btn-teal btn-sm" type="button" onclick="caseSettleSim(${appNum})">Settle Simulated Captures (SIM-UTR)</button>`;
+          }
+          actionBar.innerHTML = btns;
+        }
+      }
+
+      const colReqs = d.collection_requests || [];
+      const colReqsBody = document.getElementById('repCaseColReqsBody');
+      if (colReqsBody) {
+        colReqsBody.innerHTML = colReqs.length
+          ? colReqs.map(c => {
+              const cEnv = String(c.environment_mode || 'DEMO').toUpperCase();
+              const isSimCol = String(c.provider_name || '').toUpperCase() === 'LOCAL_PAYMENT_SIMULATOR';
+              const canExec = String(c.pdn_status || '').toUpperCase() === 'PDN_SENT' && !['CAPTURED', 'DEFERRED', 'EXPIRED'].includes(String(c.debit_status || '').toUpperCase());
+              const execHtml = (canExec && isSimCol)
+                ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                     <button class="btn btn-teal btn-sm" type="button" onclick="caseExecSimDebit(${Number(c.id)}, 'CAPTURED')">Sim Success</button>
+                     <button class="btn btn-outline btn-sm" type="button" onclick="caseExecSimDebit(${Number(c.id)}, 'PENDING')">Sim Pending</button>
+                     <button class="btn btn-danger btn-sm" type="button" onclick="caseExecSimDebit(${Number(c.id)}, 'FAILED')">Sim Fail</button>
+                   </div>`
+                : '';
+              return `
+                <tr>
+                  <td class="mono">${esc(c.cycle_date || '—')}${c.mandate_seq_no ? `<br><small>Seq #${c.mandate_seq_no}</small>` : ''}</td>
+                  <td><span class="badge ${cEnv === 'SIMULATED' ? 'badge-warning' : 'badge-info'}">${esc(cEnv)}</span></td>
+                  <td class="mono"><strong>${fmtINR(c.requested_amount || 0)}</strong></td>
+                  <td>${statusBadge(c.pdn_status)}<br><small class="mono">${esc(c.pdn_scheduled_debit_date || '—')}</small></td>
+                  <td>${statusBadge(c.debit_status)}${c.failure_reason ? `<br><small style="color:var(--danger-text);">${esc(c.failure_reason)}</small>` : ''}</td>
+                  <td><small class="mono">${esc(c.provider_payment_id || c.debit_txnid || c.pdn_request_id || '—')}</small>${execHtml}</td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No Pre-Debit Notices issued yet for this loan. Click Send Adaptive PDN (Sim) above to trigger collection for Current Adaptive Due.</td></tr>';
+      }
+
+      const repTxBody = document.getElementById('repTxLedgerBody');
+      if (repTxBody) {
+        repTxBody.innerHTML = repTxs.length
+          ? repTxs.map(t => {
+              const env = String(t.environment_mode || 'DEMO').toUpperCase();
+              const envTag = env === 'SIMULATED'
+                ? '<span class="badge badge-warning">SIMULATED</span>'
+                : (env === 'SANDBOX' ? '<span class="badge badge-info">TEST</span>' : (env === 'LIVE' ? '<span class="badge badge-warning">LIVE</span>' : '<span class="badge badge-neutral">DEMO</span>'));
+              const settleTxt = `${statusBadge(t.settlement_status || 'NOT_APPLICABLE')}${t.settlement_reference ? `<br><small class="mono">UTR: ${esc(t.settlement_reference)}</small>` : ''}`;
+              return `
+              <tr>
+                <td class="mono">${esc(t.cycle_date || '—')}</td>
+                <td>${envTag}</td>
+                <td class="mono" style="font-size:11.5px;">${esc(t.provider_payment_id || t.merchant_txnid || t.transaction_reference || '—')}</td>
+                <td class="mono">${fmtINR(t.calculated_amount || 0)} / <strong>${fmtINR(t.collected_amount || 0)}</strong></td>
+                <td>${statusBadge(t.status)}</td>
+                <td>${settleTxt}</td>
+                <td style="font-size:12px;">${esc(t.note || '')}</td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No repayment transactions recorded yet.</td></tr>';
+      }
+
+      const sched = (d.repayment_schedules && d.repayment_schedules.length) ? d.repayment_schedules : (rec.schedule || []);
+      document.getElementById('repScheduleBody').innerHTML = sched.length
+        ? sched.map(row => `
+            <tr>
+              <td class="mono">v${esc(row.version_no || 1)} · #${esc(row.installment_no)}</td>
+              <td class="mono">${esc(row.due_date || '—')}</td>
+              <td class="mono">${fmtINR(row.recommended_amount || row.amount_due || 0)}</td>
+              <td class="mono">${fmtINR(row.flexible_min_amount || 0)}</td>
+              <td>${esc(row.option_type || 'STANDARD_FLEXIBLE')}</td>
+              <td>${statusBadge(row.status || 'PLANNED')}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No installment schedule available.</td></tr>';
+
+      const connRows = d.platform_connections || [];
+      const connBody = document.getElementById('wkPlatformConnBody');
+      if (connBody) {
+        connBody.innerHTML = connRows.length
+          ? connRows.map(c => `
+              <tr>
+                <td><strong>${esc(c.platform)}</strong></td>
+                <td class="mono">${esc(c.partner_id || 'Pending')}</td>
+                <td>${provenanceBadge(c.auth_mode === 'OAUTH2_LIVE' ? 'LIVE_PLATFORM_API' : (c.auth_mode === 'AUTHORIZED_STATEMENT' ? 'UPLOADED_PDF_NBFC_VERIFIED' : 'SIMULATED_TEST_DATA'))}</td>
+                <td>${c.consent_granted ? '<span class="badge badge-success">GRANTED</span>' : '<span class="badge badge-neutral">REVOKED</span>'}</td>
+                <td>${statusBadge(c.connection_status)}</td>
+                <td style="font-size:12px;">${esc(c.last_sync_status || 'NEVER_SYNCED')}<br><small class="mono" style="color:var(--text-muted);">${esc(c.last_sync_at || '')}</small></td>
+              </tr>`).join('')
+          : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No platform connections registered yet.</td></tr>';
+      }
+
+      const earRows = d.earnings_activity_records || [];
+      document.getElementById('wkEarningsActivityBody').innerHTML = earRows.length
+        ? earRows.map(r => {
+            const inc = Number(r.incentives_amount || 0);
+            const adj = Number(r.adjustments_amount || 0);
+            const subParts = [];
+            if (inc) subParts.push(`+${fmtINR(inc)} inc`);
+            if (adj) subParts.push(`${adj >= 0 ? '+' : ''}${fmtINR(adj)} adj`);
+            return `
+            <tr>
+              <td class="mono">${esc(r.activity_date)}<br><small style="color:var(--text-muted);">${esc(r.platform || 'Gig')}</small></td>
+              <td>${esc(r.period_type)}<br><small class="mono" style="color:var(--text-muted);">${esc(r.completed_jobs)} jobs</small></td>
+              <td class="mono">${esc(r.active_days)}d / ${esc(r.inactive_days)}d off</td>
+              <td class="mono"><strong>${fmtINR(r.net_earnings)}</strong>${subParts.length ? `<br><small style="color:var(--text-muted);">${esc(subParts.join(' · '))}</small>` : ''}</td>
+              <td>${statusBadge(r.payout_status)}${r.payout_reference ? `<br><small class="mono" style="color:var(--text-muted);">${esc(r.payout_reference)}</small>` : ''}</td>
+              <td>${provenanceBadge(r.data_source)}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No dynamic earnings updates recorded yet.</td></tr>';
+
+      const adjs = d.repayment_adjustments || [];
+      document.getElementById('repAdjustmentsBody').innerHTML = adjs.length
+        ? adjs.map(a => `
+            <tr>
+              <td class="mono" style="font-size:12px;">${esc(a.created_at || '')}</td>
+              <td class="mono">${fmtINR(a.earnings_amount)} (${esc(a.trigger_period_type || '')})<br><small>#EARN-${esc(a.trigger_earnings_id || '')} · ${esc(a.trigger_data_source || '')}</small></td>
+              <td class="mono">${fmtINR(a.previous_amount)} → <strong>${fmtINR(a.revised_amount)}</strong></td>
+              <td class="mono">${fmtINR(a.previous_capacity)} → ${fmtINR(a.new_capacity)}</td>
+              <td>${statusBadge(a.adjustment_type)}</td>
+              <td style="font-size:12.5px;">${esc(a.adjustment_reason)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No automatic adjustments recorded yet for this loan.</td></tr>';
+
+      // Timeline
+      const timeline = d.activity_history || [];
+      document.getElementById('activityTimeline').innerHTML = timeline.length
+        ? timeline.map(ev => `
+            <div class="timeline-item">
+              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <strong>${esc(ev.event || 'Event')}</strong>
+                <span class="mono" style="font-size:12px; color:var(--text-muted);">${esc(ev.timestamp || '')}</span>
+              </div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">${esc(ev.detail || '')}</div>
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Actor: ${esc(ev.actor || 'System')}</div>
+            </div>`).join('')
+        : '<div style="color:var(--text-muted);">No activity events recorded.</div>';
+
+      // Right Decision Panel defaults
+      const limMax = (d.limit_assessment && Number(d.limit_assessment.eligible_max_limit)) || 25000;
+      const decAmtEl = document.getElementById('decApprovedAmt');
+      decAmtEl.max = String(limMax);
+      decAmtEl.value = Math.min(Number(app.approved_amount || app.requested_amount || 2000), limMax);
+      document.getElementById('decTenure').value = app.tenure_months || 3;
+      const modeSel = document.getElementById('decRepayMode');
+      const modeVal = app.repayment_mode || 'INCOME_LINKED';
+      if (![...modeSel.options].some(o => o.value === modeVal)) {
+        const opt = document.createElement('option');
+        opt.value = modeVal;
+        opt.textContent = modeVal;
+        modeSel.appendChild(opt);
+      }
+      modeSel.value = modeVal;
+
+      const precheckEl = document.getElementById('decPrecheckBox');
+      const bankObj = d.bank_account || null;
+      const bankVerStatus = bankObj ? String(bankObj.verification_status || 'PENDING_VERIFICATION').toUpperCase() : 'NOT_SUBMITTED';
+      if (precheckEl) {
+        const otpOk = Boolean(worker.otp_verified);
+        const kycOk = Boolean(worker.company_verified && worker.pan_verified);
+        const docsVerified = stmts.filter(s => ['VERIFIED', 'VERIFIED_PDF'].includes(String(s.verification_status || '').toUpperCase())).length;
+        const bankLabel = bankVerStatus === 'VERIFIED'
+          ? '<span style="color:#065f46;font-weight:700;">VERIFIED</span>'
+          : (bankVerStatus === 'REJECTED'
+              ? '<span style="color:#991b1b;font-weight:700;">REJECTED</span>'
+              : `<span style="color:#92400E;font-weight:700;">${esc(bankVerStatus)}</span>`);
+        precheckEl.innerHTML =
+          `<strong>Underwriting Pre-Checks:</strong><br>` +
+          `Mobile OTP: ${otpOk ? '<span style="color:#065f46;font-weight:700;">VERIFIED</span>' : '<span style="color:#991b1b;font-weight:700;">PENDING</span>'} · ` +
+          `Partner &amp; PAN: ${kycOk ? '<span style="color:#065f46;font-weight:700;">VERIFIED</span>' : '<span style="color:#991b1b;font-weight:700;">PENDING</span>'} · ` +
+          `PDFs Verified: <strong>${docsVerified}/${stmts.length}</strong><br>` +
+          `Eligible Limit: <strong>${fmtINR(limMax)}</strong> (${esc((d.limit_assessment && d.limit_assessment.borrower_status_label) || 'First-Time Borrower')}) · ` +
+          `Agreement: ${app.loan_agreement_accepted ? '<span style="color:#065f46;font-weight:700;">ACCEPTED</span>' : '<span style="color:#92400E;font-weight:700;">PENDING</span>'} · ` +
+          `Bank Account: ${bankLabel}`;
+      }
+
+      const disbBox = document.getElementById('disburseBox');
+      const disbNote = document.getElementById('disburseReadinessNote');
+      const disbBtn = document.getElementById('disburseBtn');
+      const isAppApproved = String(app.status || '').toUpperCase() === 'APPROVED';
+      disbBox.style.display = isAppApproved ? 'block' : 'none';
+      if (isAppApproved && disbNote && disbBtn) {
+        const termsOk = Boolean(app.loan_agreement_accepted);
+        const bankOk = bankVerStatus === 'VERIFIED';
+        const mandateOk = Boolean(m && String(m.status || '').toUpperCase() === 'ACTIVE');
+        if (!termsOk) {
+          disbNote.textContent = 'Waiting for borrower to review & accept Digital Loan Agreement.';
+          disbBtn.disabled = true;
+        } else if (!bankOk) {
+          if (bankVerStatus === 'NOT_SUBMITTED') {
+            disbNote.textContent = 'Agreement accepted. Waiting for borrower to submit payout bank account details.';
+          } else if (bankVerStatus === 'REJECTED') {
+            disbNote.textContent = 'Payout bank account was REJECTED. Waiting for borrower to submit updated bank details.';
+          } else {
+            disbNote.textContent = `Payout bank account is ${bankVerStatus}. Verify bank account under Personal Info before disbursement.`;
+          }
+          disbBtn.disabled = true;
+        } else if (!mandateOk) {
+          disbNote.textContent = 'Agreement accepted & bank account verified. Waiting for borrower to authorize UPI Autopay mandate.';
+          disbBtn.disabled = true;
+        } else {
+          disbNote.textContent = `Ready to credit ₹${Number(app.approved_amount || app.requested_amount || 0).toLocaleString('en-IN')} to ${bankObj.bank_name} (${bankObj.account_number_masked} · ${bankObj.ifsc_code}).`;
+          disbBtn.disabled = false;
+        }
+      }
+    }
+
+    function renderWorkChart() {
+      const canvas = document.getElementById('workEarningsChart');
+      if (!canvas || typeof Chart === 'undefined' || !CASE_STATE.data) return;
+      const rows = (CASE_STATE.data.monthly_activity || []).slice().reverse();
+      if (CASE_STATE.workChart) CASE_STATE.workChart.destroy();
+      CASE_STATE.workChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: rows.length ? rows.map(r => r.activity_month) : ['No Monthly Activity'],
+          datasets: [{
+            label: 'Net Earnings (₹)',
+            data: rows.length ? rows.map(r => Number(r.net_earnings || 0)) : [0],
+            backgroundColor: '#0F766E',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function renderDocumentsTab(stmts, reviewHist) {
+      const listEl = document.getElementById('docListContainer');
+      if (!stmts.length) {
+        listEl.innerHTML = '<div style="padding:14px; border:1px dashed var(--border-strong); border-radius:8px; color:var(--text-muted); font-size:13px;">No earnings PDFs uploaded by this borrower yet.</div>';
+        document.getElementById('docActionCard').style.display = 'none';
+      } else {
+        listEl.innerHTML = stmts.map(s => `
+          <div class="doc-list-item ${CASE_STATE.selectedStmtId === s.id ? 'selected' : ''}" onclick="selectStatement(${Number(s.id)})">
+            <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+              <strong style="font-size:13px;">${esc(s.file_name || 'statement.pdf')}</strong>
+              ${statusBadge(s.verification_status)}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${esc(s.earnings_period_label || 'Period N/A')} · Net: ${fmtINR(s.net_amount || 0)}</div>
+          </div>
+        `).join('');
+        if (!CASE_STATE.selectedStmtId || !stmts.some(s => s.id === CASE_STATE.selectedStmtId)) {
+          selectStatement(stmts[0].id);
+        }
+      }
+
+      document.getElementById('docReviewHistoryBody').innerHTML = reviewHist.length
+        ? reviewHist.map(r => `
+            <tr>
+              <td>${esc(r.file_name || ('#DOC-' + r.statement_id))}</td>
+              <td>${esc(r.previous_status || '—')}</td>
+              <td>${statusBadge(r.new_status)}</td>
+              <td>${esc(r.review_reason || '—')}</td>
+              <td class="mono" style="font-size:12px;">${esc(r.reviewed_at || '')}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No document reviews recorded yet.</td></tr>';
+    }
+
+    async function selectStatement(stmtId) {
+      CASE_STATE.selectedStmtId = stmtId;
+      const stmts = (CASE_STATE.data && CASE_STATE.data.earnings_statements) || [];
+      const stmt = stmts.find(s => s.id === stmtId);
+      document.querySelectorAll('.doc-list-item').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('onclick')?.includes(`(${stmtId})`));
+      });
+
+      const actCard = document.getElementById('docActionCard');
+      if (!stmt) {
+        actCard.style.display = 'none';
+        return;
+      }
+      actCard.style.display = 'block';
+      document.getElementById('docExtractedMeta').innerHTML = `
+        Extracted Worker: <strong>${esc(stmt.worker_name_extracted || 'N/A')}</strong><br>
+        Method: <strong>${esc(stmt.extraction_method || 'PyMuPDF')}</strong> ·
+        ${stmt.is_scanned_or_unreadable ? '<span style="color:var(--danger-text);font-weight:700;">Scanned/Low-text warning</span>' : 'Text readable'}
+      `;
+      document.getElementById('docRevGross').value = stmt.gross_amount || 0;
+      document.getElementById('docRevDed').value = stmt.deductions_amount || 0;
+      document.getElementById('docRevNet').value = stmt.net_amount || 0;
+      document.getElementById('docRevReason').value = stmt.review_note || stmt.verification_reason || '';
+
+      const dl = document.getElementById('pdfDownloadLink');
+      const fileUrl = `/api/nbfc/statement-file?id=${encodeURIComponent(stmt.id)}`;
+      dl.href = fileUrl;
+      dl.style.display = 'inline-flex';
+      await loadPdfPreview(fileUrl);
+    }
+
+    async function loadPdfPreview(url) {
+      const placeholder = document.getElementById('pdfPlaceholder');
+      const canvas = document.getElementById('pdfCanvas');
+      if (typeof pdfjsLib === 'undefined') {
+        placeholder.style.display = 'block';
+        placeholder.textContent = 'PDF.js failed to load. Use the Download PDF button above.';
+        canvas.style.display = 'none';
+        return;
+      }
+      try {
+        placeholder.style.display = 'block';
+        placeholder.textContent = 'Loading PDF preview...';
+        canvas.style.display = 'none';
+        const resp = await fetch(url, { credentials: 'same-origin' });
+        if (!resp.ok) throw new Error('Unable to fetch PDF stream');
+        const buf = await resp.arrayBuffer();
+        CASE_STATE.pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+        CASE_STATE.pdfPage = 1;
+        await renderPdfPage();
+      } catch (err) {
+        placeholder.style.display = 'block';
+        placeholder.textContent = 'Could not render PDF preview inline (' + err.message + '). Use Download PDF.';
+        canvas.style.display = 'none';
+      }
+    }
+
+    async function renderPdfPage() {
+      if (!CASE_STATE.pdfDoc) return;
+      const page = await CASE_STATE.pdfDoc.getPage(CASE_STATE.pdfPage);
+      const viewport = page.getViewport({ scale: CASE_STATE.pdfScale });
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      document.getElementById('pdfPlaceholder').style.display = 'none';
+      canvas.style.display = 'block';
+      document.getElementById('pdfPageInfo').textContent = `Page ${CASE_STATE.pdfPage} / ${CASE_STATE.pdfDoc.numPages}`;
+      document.getElementById('pdfZoomInfo').textContent = `${Math.round(CASE_STATE.pdfScale * 100)}%`;
+    }
+
+    async function submitDocReview(decision) {
+      if (!CASE_STATE.selectedStmtId) return;
+      const reason = document.getElementById('docRevReason').value.trim();
+      if (!reason && decision !== 'VERIFIED') {
+        showBanner('Please enter a review reason before requesting clarification or rejecting.', 'warning');
+        return;
+      }
+      try {
+        await apiJson('/api/nbfc/review-document', {
+          method: 'POST',
+          body: JSON.stringify({
+            statement_id: CASE_STATE.selectedStmtId,
+            decision,
+            review_reason: reason || 'Verified by NBFC officer after PDF inspection.',
+            gross_amount: Number(document.getElementById('docRevGross').value || 0),
+            deductions_amount: Number(document.getElementById('docRevDed').value || 0),
+            net_amount: Number(document.getElementById('docRevNet').value || 0)
+          })
+        });
+        showBanner(`Document #DOC-${CASE_STATE.selectedStmtId} updated to ${decision}.`, 'success');
+        await loadCase();
+      } catch (err) {
+        showBanner(err.message || 'Document review update failed', 'error');
+      }
+    }
+
+    function promptDecision(decision) {
+      const note = document.getElementById('decNote').value.trim();
+      if (!note) {
+        showBanner('Please enter an officer decision or clarification note before submitting.', 'warning');
+        return;
+      }
+      CASE_STATE.pendingDecision = decision;
+      document.getElementById('modalTitle').textContent = `Confirm Decision: ${decision}`;
+      document.getElementById('modalMessage').textContent =
+        `You are about to set Application #APP-${CASE_STATE.appId} to ${decision} with sanctioned amount ${fmtINR(document.getElementById('decApprovedAmt').value)} over ${document.getElementById('decTenure').value} months. Proceed?`;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    async function commitDecision() {
+      const decision = CASE_STATE.pendingDecision;
+      if (!decision) return;
+      document.getElementById('confirmModal').classList.remove('open');
+      try {
+        await apiJson('/api/nbfc/decision', {
+          method: 'POST',
+          body: JSON.stringify({
+            application_id: CASE_STATE.appId,
+            decision,
+            note: document.getElementById('decNote').value.trim(),
+            approved_amount: Number(document.getElementById('decApprovedAmt').value),
+            tenure_months: Number(document.getElementById('decTenure').value),
+            repayment_mode: document.getElementById('decRepayMode').value,
+            collection_rate_pct: Number(document.getElementById('decRatePct').value),
+            max_collection_amount: Number(document.getElementById('decCycleCap').value)
+          })
+        });
+        showBanner(`Decision ${decision} saved for Application #APP-${CASE_STATE.appId}.`, 'success');
+        await loadCase();
+      } catch (err) {
+        showBanner(err.message || 'Failed to save decision', 'error');
+      }
+    }
+
+    async function loadCase() {
+      const data = await apiJson(`/api/nbfc/application?id=${encodeURIComponent(CASE_STATE.appId)}`);
+      CASE_STATE.data = data;
+      renderCase();
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      CASE_STATE.appId = Number(params.get('id') || 0);
+      if (!CASE_STATE.appId) {
+        showBanner('No application ID provided in URL. Returning to dashboard...', 'error');
+        return;
+      }
+
+      try {
+        const session = await apiJson('/api/auth/session');
+        if (!session.authenticated || session.role !== 'NBFC_OFFICER') {
+          window.location.href = '/nbfc_login.html';
+          return;
+        }
+        CASE_STATE.csrfToken = session.csrf_token || '';
+        document.getElementById('hdrOfficer').textContent = (session.officer && session.officer.name) || 'NBFC Officer';
+      } catch (_) {
+        window.location.href = '/nbfc_login.html';
+        return;
+      }
+
+      try {
+        await loadCase();
+      } catch (err) {
+        showBanner(err.message || 'Failed to load application case.', 'error');
+      }
+
+      const initialTab = params.get('tab');
+      if (initialTab) switchTab(initialTab);
+
+      // Worker-specific live SSE updates + 10s polling fallback for NBFC worker profile
+      try {
+        const es = new EventSource('/api/nbfc/notifications/stream');
+        const onSynSse = async (ev) => {
+          let payload = {};
+          try { payload = JSON.parse(ev.data || '{}'); } catch (_) {}
+          const curUid = CASE_STATE.data && CASE_STATE.data.application && Number(CASE_STATE.data.application.user_id);
+          if (curUid && Number(payload.user_id) === curUid) {
+            await loadCase();
+          }
+        };
+        es.addEventListener('SYNTHETIC_EARNINGS_EVENT', onSynSse);
+        es.addEventListener('notification', async (ev) => {
+          let payload = {};
+          try { payload = JSON.parse(ev.data || '{}'); } catch (_) {}
+          const curUid = CASE_STATE.data && CASE_STATE.data.application && Number(CASE_STATE.data.application.user_id);
+          if (payload.event === 'SYNTHETIC_EARNINGS_EVENT' && curUid && Number(payload.user_id) === curUid) {
+            await loadCase();
+          }
+        });
+      } catch (_) {}
+      setInterval(() => { if (CASE_STATE.appId) loadCase().catch(() => {}); }, 10000);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('refreshCaseBtn').addEventListener('click', loadCase);
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('open');
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', commitDecision);
+
+    document.getElementById('disburseBtn').addEventListener('click', async () => {
+      if (!confirm(`Confirm crediting sanctioned loan amount for #APP-${CASE_STATE.appId}?`)) return;
+      try {
+        const res = await apiJson('/api/nbfc/disburse', { method: 'POST', body: JSON.stringify({ application_id: CASE_STATE.appId }) });
+        showBanner(res.message || `Application #APP-${CASE_STATE.appId} disbursed and funds credited.`, 'success');
+        await loadCase();
+      } catch (err) {
+        showBanner(err.message || 'Disbursement failed', 'error');
+      }
+    });
+
+    async function handleNbfcBankVerification(decision) {
+      const bankAcc = CASE_STATE.data && CASE_STATE.data.bank_account;
+      if (!bankAcc) return;
+      const noteEl = document.getElementById('nbfcBankNote');
+      const note = noteEl ? noteEl.value.trim() : '';
+      if (decision === 'REJECTED' && !note) {
+        showBanner('Please enter a rejection reason note before rejecting the bank account.', 'warning');
+        return;
+      }
+      try {
+        const res = await apiJson('/api/nbfc/verify-bank-account', {
+          method: 'POST',
+          body: JSON.stringify({
+            application_id: CASE_STATE.appId,
+            bank_account_id: bankAcc.id,
+            decision,
+            reason: note
+          })
+        });
+        showBanner(res.message || `Bank account marked ${decision}.`, decision === 'VERIFIED' ? 'success' : 'warning');
+        if (noteEl) noteEl.value = '';
+        await loadCase();
+      } catch (err) {
+        showBanner(err.message || 'Failed to update bank verification status', 'error');
+      }
+    }
+    const nbfcVerifyBankBtnEl = document.getElementById('nbfcVerifyBankBtn');
+    if (nbfcVerifyBankBtnEl) nbfcVerifyBankBtnEl.addEventListener('click', () => handleNbfcBankVerification('VERIFIED'));
+    const nbfcRejectBankBtnEl = document.getElementById('nbfcRejectBankBtn');
+    if (nbfcRejectBankBtnEl) nbfcRejectBankBtnEl.addEventListener('click', () => handleNbfcBankVerification('REJECTED'));
+
+    document.getElementById('pdfPrevBtn').addEventListener('click', () => {
+      if (CASE_STATE.pdfDoc && CASE_STATE.pdfPage > 1) { CASE_STATE.pdfPage--; renderPdfPage(); }
+    });
+    document.getElementById('pdfNextBtn').addEventListener('click', () => {
+      if (CASE_STATE.pdfDoc && CASE_STATE.pdfPage < CASE_STATE.pdfDoc.numPages) { CASE_STATE.pdfPage++; renderPdfPage(); }
+    });
+    document.getElementById('pdfZoomInBtn').addEventListener('click', () => {
+      if (CASE_STATE.pdfDoc && CASE_STATE.pdfScale < 2.2) { CASE_STATE.pdfScale += 0.15; renderPdfPage(); }
+    });
+    document.getElementById('pdfZoomOutBtn').addEventListener('click', () => {
+      if (CASE_STATE.pdfDoc && CASE_STATE.pdfScale > 0.6) { CASE_STATE.pdfScale -= 0.15; renderPdfPage(); }
+    });
+
+    async function caseSendSimPdn(appId) {
+      try {
+        const res = await apiJson('/api/simulator/repayment/send-pdn', {
+          method: 'POST',
+          body: JSON.stringify({ loan_application_id: appId })
+        });
+        showBanner(res.message || 'SIMULATED Pre-Debit Notice issued.', res.success ? 'success' : 'warning');
+        await loadCase();
+      } catch (err) { showBanner(err.message || 'Failed sending PDN', 'error'); }
+    }
+
+    async function caseExecSimDebit(collectionRequestId, outcome) {
+      const ov = document.getElementById('caseSimOverrideWait');
+      try {
+        const res = await apiJson('/api/simulator/repayment/execute-debit', {
+          method: 'POST',
+          body: JSON.stringify({
+            collection_request_id: collectionRequestId,
+            simulated_outcome: outcome,
+            override_simulator_wait: ov ? Boolean(ov.checked) : true
+          })
+        });
+        const txStatus = res.transaction && res.transaction.status ? res.transaction.status : outcome;
+        showBanner(`SIMULATED debit recorded (${txStatus}). Remaining balance: ${fmtINR(res.remaining_balance || 0)}`, outcome === 'FAILED' ? 'warning' : 'success');
+        await loadCase();
+      } catch (err) { showBanner(err.message || 'Simulated debit failed', 'error'); }
+    }
+
+    async function caseSimMandateAction(appId, action) {
+      if (action === 'REVOKE' && !confirm(`Permanently revoke SIMULATED UPI Autopay mandate for #APP-${appId}?`)) return;
+      try {
+        const body = { loan_application_id: appId, action };
+        if (action === 'REVOKE') body.confirm_permanent_revoke = true;
+        const res = await apiJson('/api/simulator/autopay/mandate-action', {
+          method: 'POST',
+          body: JSON.stringify(body)
+        });
+        showBanner(res.message || `SIMULATED mandate status: ${res.mandate_status}`, action === 'REVOKE' ? 'warning' : 'info');
+        await loadCase();
+      } catch (err) { showBanner(err.message || 'Simulated mandate action failed', 'error'); }
+    }
+
+    async function caseSettleSim(appId) {
+      try {
+        const res = await apiJson('/api/simulator/repayment/settle', {
+          method: 'POST',
+          body: JSON.stringify({ loan_application_id: appId })
+        });
+        showBanner(res.message || 'Simulated settlements reconciled.', 'success');
+        await loadCase();
+      } catch (err) { showBanner(err.message || 'Settlement failed', 'error'); }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+{
+  "model_version": "smartrepay-rf-income-2026.2",
+  "model_type": "RandomForestRegressor",
+  "hyperparameters": {
+    "n_estimators": 80,
+    "max_depth": 14,
+    "min_samples_leaf": 5,
+    "max_features": 0.8,
+    "random_state": 42
+  },
+  "target": "monthly_net_income_inr",
+  "features": [
+    "platform",
+    "platform_type",
+    "vehicle_type",
+    "years_on_platform",
+    "daily_hours_worked",
+    "orders_or_rides_per_day",
+    "weekly_days_off",
+    "monthly_fuel_cost_inr",
+    "monthly_emi_burden_inr",
+    "monthly_gross_income_inr",
+    "festive_peak_income_spike_pct",
+    "platform_rating_out_of_5",
+    "order_cancellation_rate_pct"
+  ],
+  "categorical_features": [
+    "platform",
+    "platform_type",
+    "vehicle_type"
+  ],
+  "numeric_features": [
+    "years_on_platform",
+    "daily_hours_worked",
+    "orders_or_rides_per_day",
+    "weekly_days_off",
+    "monthly_fuel_cost_inr",
+    "monthly_emi_burden_inr",
+    "monthly_gross_income_inr",
+    "festive_peak_income_spike_pct",
+    "platform_rating_out_of_5",
+    "order_cancellation_rate_pct"
+  ],
+  "dataset_source": "india-gig-and-platform-economy-worker-20232026.zip:india_gig_economy_platform_workers_v2.csv",
+  "dataset_total_rows": 50000,
+  "dataset_rows_used": 50000,
+  "training_rows": 39006,
+  "testing_rows": 10994,
+  "split_strategy": "temporal_holdout_2023_2025_train_2026_test",
+  "training_survey_years": [
+    2023,
+    2024,
+    2025
+  ],
+  "testing_survey_years": [
+    2026
+  ],
+  "metrics": {
+    "mae_inr": 206.13,
+    "rmse_inr": 325.99,
+    "r2": 0.99856
+  },
+  "baselines": {
+    "mean_predictor": {
+      "mae_inr": 6807.13,
+      "rmse_inr": 8596.24,
+      "r2": -6e-05
+    },
+    "gross_minus_fuel_minus_emi": {
+      "mae_inr": 1119.63,
+      "rmse_inr": 1313.02,
+      "r2": 0.97667
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "monthly_gross_income_inr",
+      "importance": 0.92027
+    },
+    {
+      "feature": "monthly_emi_burden_inr",
+      "importance": 0.02982
+    },
+    {
+      "feature": "monthly_fuel_cost_inr",
+      "importance": 0.02382
+    },
+    {
+      "feature": "platform",
+      "importance": 0.01835
+    },
+    {
+      "feature": "vehicle_type",
+      "importance": 0.00725
+    },
+    {
+      "feature": "festive_peak_income_spike_pct",
+      "importance": 0.00012
+    },
+    {
+      "feature": "daily_hours_worked",
+      "importance": 0.0001
+    },
+    {
+      "feature": "order_cancellation_rate_pct",
+      "importance": 9e-05
+    },
+    {
+      "feature": "platform_rating_out_of_5",
+      "importance": 7e-05
+    },
+    {
+      "feature": "orders_or_rides_per_day",
+      "importance": 7e-05
+    },
+    {
+      "feature": "years_on_platform",
+      "importance": 4e-05
+    },
+    {
+      "feature": "weekly_days_off",
+      "importance": 1e-05
+    }
+  ],
+  "supported_platforms_in_dataset": [
+    "Blinkit",
+    "Dunzo",
+    "Ola",
+    "Porter",
+    "Rapido",
+    "Swiggy",
+    "Uber",
+    "Urban Company",
+    "Zepto",
+    "Zomato"
+  ],
+  "trained_at_utc": "2026-12-01T15:22:31.771027+00:00",
+  "scikit_learn_version": "1.7.2",
+  "limitations": [
+    "Supervised regression for monthly net-income estimation only; does not predict loan default or creditworthiness.",
+    "Trained on the Kaggle India Gig and Platform Economy Workers (2023-2026) dataset, not live platform APIs.",
+    "Evaluation metrics reflect unseen 2026 survey holdout rows from the same dataset.",
+    "Does not verify authenticity of uploaded PDF documents."
+  ],
+  "ablation_activity_only_no_gross": {
+    "features": [
+      "platform",
+      "platform_type",
+      "vehicle_type",
+      "years_on_platform",
+      "daily_hours_worked",
+      "orders_or_rides_per_day",
+      "weekly_days_off",
+      "festive_peak_income_spike_pct",
+      "platform_rating_out_of_5",
+      "order_cancellation_rate_pct"
+    ],
+    "metrics": {
+      "mae_inr": 6462.22,
+      "rmse_inr": 8044.73,
+      "r2": 0.12415
+    },
+    "audit_note": "Full model achieves R2=0.99856 largely because monthly_gross_income_inr is given as an input feature (0.92027 importance); predicting strictly from activity metrics without gross income yields realistic baseline uncertainty."
+  }
+}

@@ -1,0 +1,66 @@
+SMARTREPAY - NBFC DASHBOARD BUILD NOTES
+======================================
+
+This update adds the first NBFC-office workflow while preserving the existing login pages.
+
+WHAT WAS ADDED
+--------------
+1. nbfc_dashboard.html
+   - Separate NBFC officer dashboard.
+   - Shows the single demo lender portfolio (SmartRepay Demo Finance fictional classroom tenant).
+   - Application list, status counts, search and status filter.
+   - Worker details: name, phone, PAN, platform, platform ID and verification status.
+   - Work profile: work start date, employment status, earnings, working days,
+     active hours, completed jobs, rating and data source.
+   - Previous loan history and current application assessment.
+   - Officer can approve/reject a pending application.
+   - Approval requires an approved amount no greater than the request and a
+     selected tenure from 1 to 12 months.
+
+2. server.py
+   - Protects the new NBFC page and its APIs with the existing NBFC login session.
+   - Redirects the existing post-login NBFC portal URL to the new dashboard.
+   - Adds an additive SQLite schema migration for decision fields and worker notifications.
+   - Adds worker notification retrieval and authenticated NBFC application APIs.
+   - Restricts the new NBFC dashboard portfolio to the SmartRepay Demo Finance assignment.
+   - Legacy all-applications and approve/reject APIs now require an NBFC session.
+
+3. dashboard.html
+   - Adds a worker notification panel to the existing worker dashboard.
+   - Worker can see the decision message after an NBFC officer records a decision.
+
+4. start_demo.bat
+   - Uses the folder in which the project is extracted, rather than a hard-coded
+     D:\SmartRepay path.
+
+LOGIN-PAGE PRESERVATION
+-----------------------
+index.html, login.html and nbfc_login.html are unchanged byte-for-byte.
+The existing worker login and NBFC login frontend has not been redesigned or edited.
+smartrepay_demo.html and database.py are also unchanged.
+
+DATABASE SAFETY
+---------------
+The uploaded root smartrepay.db is included unchanged in this ZIP.
+At server startup, server.py adds only missing columns/tables using CREATE TABLE IF NOT
+EXISTS and ALTER TABLE ADD COLUMN. Existing users and loan rows are not deleted.
+The nested dashboard.zip is retained as an archival copy; do not extract it over the
+main project because its index.html and database differ from the root copies.
+
+RUN
+---
+1. Extract this ZIP to a new folder, or make a backup before replacing any local files.
+2. Open the extracted folder in VS Code.
+3. Double-click start_demo.bat.
+4. Open the homepage, then use NBFC Login.
+5. Provision or rotate NBFC officer credentials securely via provision_nbfc_officer.py (see NBFC_DEMO_LOGIN.txt).
+
+CURRENT PROTOTYPE LIMITATIONS
+-----------------------------
+- Worker/platform and financial records are synthetic demo data.
+- The existing demo OTP/login session is not production authentication.
+- Approval records a demo decision only; there is no real loan agreement or disbursement.
+- Live salary-credit ingestion, bank/Account Aggregator connection, real payment mandate,
+  actual deductions and real disbursement are not connected. The consolidated demo has
+  synthetic earnings matching, simulated mandate/disbursement and demo repayment ledgers.
+- A real lender partnership is not represented.

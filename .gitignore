@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.py_deps/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.bak
+backups/
+
+# Private documents
+uploads/
+private_uploads/
+*.pdf
+*.csv
+*.zip
+
+# Credentials and demo files
+NBFC_DEMO_LOGIN.txt
+OTP_SETUP.txt
+DEMO_COMPANY_RECORDS.txt
+
+# Temporary files
+*.log
+logs/
+.synthetic_sim.lock
+~$*.docx
+_chrome_tmp/
+_chk611.py
+
+# IDE and Windows
+.idea/
+.vscode/
+*.lnk
+Thumbs.db
