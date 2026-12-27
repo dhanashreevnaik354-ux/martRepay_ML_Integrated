@@ -25,6 +25,7 @@ backups/
 uploads/
 private_uploads/
 *.pdf
+*.docx
 *.csv
 *.zip
 
