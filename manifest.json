@@ -1,0 +1,24 @@
+{
+  "name": "SmartRepay — Gig Worker Credit & Repayment",
+  "short_name": "SmartRepay",
+  "description": "Adaptive ML-integrated credit assessment and income-linked loan repayment for gig workers.",
+  "start_url": "/login.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5FCFA",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

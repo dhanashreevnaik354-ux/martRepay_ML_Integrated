@@ -86,6 +86,10 @@ PUBLIC_STATIC_FILES = {
     "/nbfc_dashboard.html",
     "/nbfc_application.html",
     "/smartrepay_demo.html",
+    "/manifest.json",
+    "/sw.js",
+    "/icon-192.png",
+    "/icon-512.png",
 }
 
 # Initialize/migrate DB safely on startup without touching existing accounts or loans.
@@ -929,9 +933,16 @@ class SmartRepayAPIHandler(http.server.SimpleHTTPRequestHandler):
         return True
 
     def _serve_public_html(self, url_path: str) -> None:
-        """Serve an allowlisted HTML page without client caching so UI updates always load."""
+        """Serve an allowlisted static file without client caching so UI updates always load."""
         rel_name = "index.html" if url_path == "/" else url_path.lstrip("/")
-        if "/" in rel_name or "\\" in rel_name or not rel_name.endswith(".html"):
+        ext_types = {
+            ".html": "text/html; charset=utf-8",
+            ".json": "application/manifest+json; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".png": "image/png",
+        }
+        ext = os.path.splitext(rel_name)[1].lower()
+        if "/" in rel_name or "\\" in rel_name or ext not in ext_types:
             self._json({"success": False, "message": "Resource not found."}, 404)
             return
         file_path = os.path.join(BASE_DIR, rel_name)
@@ -941,7 +952,7 @@ class SmartRepayAPIHandler(http.server.SimpleHTTPRequestHandler):
         with open(file_path, "rb") as fh:
             body = fh.read()
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", ext_types[ext])
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
