@@ -143,6 +143,16 @@ def _migration_v001_enable_all_six_platforms(conn: sqlite3.Connection) -> None:
             )
 
 
+def _safe_pan_mask_and_hash(pan: str | None) -> tuple[str | None, str | None]:
+    """Return (masked, hmac_hash) for valid PANs, or preserve pre-masked seed values without failing."""
+    if not pan or not str(pan).strip():
+        return None, None
+    raw = str(pan).strip()
+    if is_valid_pan(raw):
+        return mask_pan(raw), hash_pan(raw)
+    return raw, None
+
+
 def _migration_v002_verification_and_pan_privacy(conn: sqlite3.Connection) -> None:
     """Add verification flags, masked/hashed PAN columns, and one-active-loan-per-PAN index."""
     cur = conn.cursor()
@@ -163,8 +173,7 @@ def _migration_v002_verification_and_pan_privacy(conn: sqlite3.Connection) -> No
         "SELECT id, role, pan_number, is_verified, company_verified FROM users"
     ).fetchall()
     for uid, role, pan, is_ver, comp_ver in users:
-        p_mask = mask_pan(pan) if pan else None
-        p_hash = hash_pan(pan) if pan else None
+        p_mask, p_hash = _safe_pan_mask_and_hash(pan)
         otp_v = 1 if is_ver else 0
         work_v = 1 if comp_ver else 0
         pan_v = 1 if (comp_ver and pan) else 0
@@ -211,8 +220,9 @@ def _migration_v002_verification_and_pan_privacy(conn: sqlite3.Connection) -> No
                 (phone,),
             ).fetchone()
             uid = row[0] if row else None
-        p_mask = existing_mask or (mask_pan(pan) if pan else None)
-        p_hash = existing_hash or (hash_pan(pan) if pan else None)
+        p_mask_cand, p_hash_cand = _safe_pan_mask_and_hash(pan)
+        p_mask = existing_mask or p_mask_cand
+        p_hash = existing_hash or p_hash_cand
         cur.execute(
             """UPDATE loan_applications
                SET user_id = COALESCE(user_id, ?),
