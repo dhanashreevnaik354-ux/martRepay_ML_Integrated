@@ -404,10 +404,16 @@ def _send_via_smtp(recipient_email: str | None, phone: str, code: str, purpose: 
 def _send_via_webhook(phone: str, code: str, purpose: str) -> None:
     webhook_url = os.getenv("OTP_PROVIDER_WEBHOOK_URL", "").strip()
     token = os.getenv("OTP_PROVIDER_WEBHOOK_TOKEN", "").strip()
-    headers = {"Content-Type": "application/json"}
+    headers = {"User-Agent": "SmartRepay-OTP/1.0"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    payload = json.dumps({"to": "+91" + phone, "code": code, "purpose": purpose, "ttl_seconds": OTP_TTL_SECONDS}).encode("utf-8")
+    if "ntfy.sh/" in webhook_url.lower():
+        headers["Content-Type"] = "text/plain; charset=utf-8"
+        headers["Title"] = f"SmartRepay OTP ({purpose})"
+        payload = f"Your SmartRepay OTP for +91{phone} is: {code} (valid 5 min)".encode("utf-8")
+    else:
+        headers["Content-Type"] = "application/json"
+        payload = json.dumps({"to": "+91" + phone, "code": code, "purpose": purpose, "ttl_seconds": OTP_TTL_SECONDS}).encode("utf-8")
     req = urllib.request.Request(webhook_url, data=payload, headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=15) as resp:
         if resp.status >= 400:
