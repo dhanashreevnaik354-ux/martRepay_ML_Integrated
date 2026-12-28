@@ -741,21 +741,25 @@
     }
 
     @media (max-width: 640px) {
+      html, body { overflow-x: hidden; }
+      .bg-arc-ring, .bg-orb-left, .bg-orb-right { display: none; }
       .top-header {
-        padding: 12px 14px 4px;
+        padding: 12px 14px 6px;
         gap: 8px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
       }
-      .brand-name { font-size: 17px; }
+      .brand-lockup { gap: 8px; min-width: 0; }
+      .brand-name { font-size: 16.5px; }
       .brand-tagline { display: none; }
-      .header-actions { gap: 6px; flex-wrap: wrap; }
+      .header-actions { gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
       .header-pill { padding: 5px 9px; font-size: 11px; }
+      .split-main {
+        padding: 8px 14px 20px;
+        gap: 14px;
+      }
+      .identity-pane { display: none; }
       .otp-row { flex-wrap: wrap; }
       .otp-send-btn { width: 100%; }
-      .split-main {
-        padding: 12px 14px 28px;
-        gap: 22px;
-      }
       .ecosystem-flow {
         grid-template-columns: 1fr;
         gap: 10px;

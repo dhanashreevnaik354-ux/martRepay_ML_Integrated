@@ -365,18 +365,41 @@
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
+    .mobile-bottom-nav { display: none; }
+    @media (max-width: 768px) {
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+        height: 62px; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      }
+      .mbn-btn {
+        border: none; background: transparent; color: var(--text-muted);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
+        border-radius: 8px; padding: 4px 2px;
+      }
+      .mbn-btn .mbn-ico { font-size: 16px; line-height: 1; }
+      .mbn-btn.active { color: var(--teal-700); background: var(--teal-50); }
+      .content-wrap { padding-bottom: 84px; }
+    }
     @media (max-width: 640px) {
       html, body { overflow-x: hidden; }
-      .content-wrap { padding: 12px; }
-      .topbar { padding: 8px 12px; height: auto; min-height: var(--topbar-h); gap: 8px; }
-      .topbar-left { flex: 1 1 auto; min-width: 0; }
-      .page-title { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .page-subtitle { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .topbar-right { gap: 6px; }
-      #langSelect { max-width: 92px; padding: 0 6px; font-size: 12px; }
-      .worker-chip { padding: 4px; }
+      .content-wrap { padding: 12px 12px 84px; }
+      .topbar { padding: 8px 12px; height: auto; min-height: 56px; gap: 8px; }
+      .topbar-left { flex: 1 1 auto; min-width: 0; gap: 8px; }
+      .topbar-left > div { min-width: 0; overflow: hidden; }
+      .page-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .page-subtitle { display: none; }
+      .topbar-right { gap: 6px; flex-shrink: 0; }
+      label[for="workerLangSelect"] { display: none; }
+      #workerLangSelect { min-width: 0 !important; width: 78px !important; padding: 4px 6px !important; font-size: 11.5px !important; height: 34px; }
+      .icon-btn { width: 34px; height: 34px; }
+      .worker-chip { padding: 3px; }
       .worker-meta { display: none; }
-      .banner-stack { left: 12px; right: 12px; width: auto; top: 68px; }
+      .banner-stack { left: 12px; right: 12px; width: auto; top: 64px; }
       .kpi-grid, .form-grid, .kv-list { grid-template-columns: 1fr; }
       .card-body { padding: 14px; overflow-x: auto; }
       table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -1554,6 +1577,25 @@
     </div>
   </div>
 
+  <!-- MOBILE APP BOTTOM NAVIGATION -->
+  <nav class="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
+    <button class="mbn-btn active" data-section="overview" onclick="showSection('overview')" type="button">
+      <span class="mbn-ico">🏠</span><span>Home</span>
+    </button>
+    <button class="mbn-btn" data-section="verification" onclick="showSection('verification')" type="button">
+      <span class="mbn-ico">✅</span><span>Verify</span>
+    </button>
+    <button class="mbn-btn" data-section="earnings" onclick="showSection('earnings')" type="button">
+      <span class="mbn-ico">📈</span><span>Earnings</span>
+    </button>
+    <button class="mbn-btn" data-section="apply" onclick="showSection('apply')" type="button">
+      <span class="mbn-ico">💳</span><span>Apply</span>
+    </button>
+    <button class="mbn-btn" onclick="openSidebar()" type="button">
+      <span class="mbn-ico">☰</span><span>Menu</span>
+    </button>
+  </nav>
+
   <!-- DIGITAL LOAN AGREEMENT MODAL -->
   <div id="loanTermsBackdrop" class="terms-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
     <div class="terms-modal" style="max-width:760px;">
@@ -1742,6 +1784,7 @@
       document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
       const el = document.getElementById(`sec-${name}`); if (el) el.classList.add('active');
       document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === name));
+      document.querySelectorAll('.mobile-bottom-nav .mbn-btn[data-section]').forEach(b => b.classList.toggle('active', b.dataset.section === name));
       document.getElementById('topbarTitle').textContent = SECTION_META[name].title;
       document.getElementById('topbarSubtitle').textContent = SECTION_META[name].subtitle;
       closeSidebar();
