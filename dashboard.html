@@ -366,10 +366,20 @@
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .content-wrap { padding: 14px; }
-      .topbar { padding: 0 14px; }
-      .kpi-grid, .form-grid, .kv-list { grid-template-columns: 1fr; }
+      html, body { overflow-x: hidden; }
+      .content-wrap { padding: 12px; }
+      .topbar { padding: 8px 12px; height: auto; min-height: var(--topbar-h); gap: 8px; }
+      .topbar-left { flex: 1 1 auto; min-width: 0; }
+      .page-title { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .page-subtitle { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .topbar-right { gap: 6px; }
+      #langSelect { max-width: 92px; padding: 0 6px; font-size: 12px; }
+      .worker-chip { padding: 4px; }
       .worker-meta { display: none; }
+      .banner-stack { left: 12px; right: 12px; width: auto; top: 68px; }
+      .kpi-grid, .form-grid, .kv-list { grid-template-columns: 1fr; }
+      .card-body { padding: 14px; overflow-x: auto; }
+      table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     }
   </style>
 </head>
