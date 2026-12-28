@@ -62,7 +62,7 @@ from ml.predict_income import (
     get_model_status,
 )
 
-PORT = int(os.getenv("SMARTREPAY_PORT", "8000"))
+PORT = int(os.getenv("SMARTREPAY_PORT") or os.getenv("PORT") or "8000")
 ACTIVE_SESSIONS: dict[str, dict] = {}
 RATE_LIMIT_BUCKETS: dict[str, deque] = defaultdict(deque)
 NBFC_SUBSCRIBERS: dict[queue.Queue, tuple[int, int]] = {}

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: smartrepay
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-ml.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.9
+      - key: SMARTREPAY_PAN_ENCRYPTION_KEY
+        generateValue: false
+        sync: false
+      - key: SMARTREPAY_PAN_HMAC_KEY
+        generateValue: false
+        sync: false
