@@ -911,13 +911,15 @@ class SmartRepayAPIHandler(http.server.SimpleHTTPRequestHandler):
         return self.client_address[0] if self.client_address else "unknown"
 
     def _is_local_dev_ui_request(self) -> bool:
-        """Allow local-dev UI test OTP preview ONLY on loopback dev requests without live providers."""
+        """Allow local-dev UI test OTP preview on loopback dev requests, or when SMARTREPAY_DEMO_OTP_UI=1 is set."""
         if otp_service.is_production_mode():
             return False
         if otp_service.resolve_delivery_channel() != "test_sink":
             return False
         if self.headers.get("X-SmartRepay-Local-Dev-UI") != "1":
             return False
+        if os.getenv("SMARTREPAY_DEMO_OTP_UI", "").strip() == "1":
+            return True
         if any(self.headers.get(h) for h in ("X-Forwarded-For", "Forwarded", "X-Real-IP")):
             return False
         if self._client_ip() not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
