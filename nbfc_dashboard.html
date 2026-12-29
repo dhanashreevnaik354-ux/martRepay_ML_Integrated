@@ -767,13 +767,53 @@
       .grid-2, .grid-1-2 { grid-template-columns: 1fr; }
     }
 
+    .mobile-bottom-nav { display: none; }
+    @media (max-width: 768px) {
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+        height: 62px; background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      }
+      .mbn-btn {
+        border: none; background: transparent; color: var(--text-muted);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
+        border-radius: 8px; padding: 4px 2px;
+      }
+      .mbn-btn .mbn-ico { font-size: 16px; line-height: 1; }
+      .mbn-btn.active { color: var(--teal-700); background: var(--teal-50); }
+      .content-wrap { padding-bottom: 84px; }
+    }
     @media (max-width: 640px) {
-      .content-wrap { padding: 14px; }
-      .topbar { padding: 0 14px; }
-      .kpi-grid { grid-template-columns: 1fr; }
-      .form-grid, .kv-list { grid-template-columns: 1fr; }
+      html, body { overflow-x: hidden; max-width: 100vw; }
+      .app-shell, .main-area, .section-panel, .card, .grid-2, .grid-1-2, .kpi-grid { min-width: 0; max-width: 100%; }
+      .card, .notice-bar, code { overflow-wrap: anywhere; word-break: break-word; }
+      .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .content-wrap { padding: 10px 12px 84px; }
+      .topbar { padding: 8px 12px; height: auto; min-height: 54px; gap: 8px; }
+      .topbar-left { flex: 1 1 auto; min-width: 0; gap: 8px; }
+      .page-heading-group { min-width: 0; overflow: hidden; }
+      .page-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .page-subtitle { display: none; }
+      .topbar-right { gap: 6px; flex-shrink: 0; }
       .officer-meta { display: none; }
+      .sse-pill { padding: 4px 7px; }
       .sse-pill .sse-text { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+      .kpi-card { padding: 12px; border-radius: 14px; }
+      .kpi-label { font-size: 10px; margin-bottom: 4px; }
+      .kpi-value { font-size: 17px; }
+      .kpi-note { font-size: 10.5px; margin-top: 3px; line-height: 1.25; }
+      .card { border-radius: 14px; margin-bottom: 12px; }
+      .card-header { padding: 12px 14px; gap: 8px; flex-direction: column; align-items: flex-start; }
+      .card-header > div { width: 100%; min-width: 0; }
+      .card-body { padding: 12px 14px; }
+      .input-search { min-width: 0; width: 100%; max-width: 100%; }
+      .form-grid, .kv-list { grid-template-columns: 1fr; gap: 10px; }
+      .btn { min-height: 38px; }
     }
   </style>
 </head>
@@ -1834,6 +1874,25 @@
     </div>
   </div>
 
+  <!-- MOBILE APP BOTTOM NAVIGATION -->
+  <nav class="mobile-bottom-nav" aria-label="NBFC Mobile Navigation">
+    <button class="mbn-btn active" data-section="dashboard" onclick="showSection('dashboard')" type="button">
+      <span class="mbn-ico">🏠</span><span>Home</span>
+    </button>
+    <button class="mbn-btn" data-section="applications" onclick="showSection('applications')" type="button">
+      <span class="mbn-ico">📄</span><span>Loans</span>
+    </button>
+    <button class="mbn-btn" data-section="adaptive" onclick="showSection('adaptive')" type="button">
+      <span class="mbn-ico">🔄</span><span>Adaptive</span>
+    </button>
+    <button class="mbn-btn" data-section="earnings" onclick="showSection('earnings')" type="button">
+      <span class="mbn-ico">📈</span><span>Earnings</span>
+    </button>
+    <button class="mbn-btn" onclick="openSidebar()" type="button">
+      <span class="mbn-ico">☰</span><span>Menu</span>
+    </button>
+  </nav>
+
   <script>
     const STATE = {
       csrfToken: '',
@@ -1982,6 +2041,9 @@
       if (target) target.classList.add('active');
 
       document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === name);
+      });
+      document.querySelectorAll('.mobile-bottom-nav .mbn-btn[data-section]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.section === name);
       });
 

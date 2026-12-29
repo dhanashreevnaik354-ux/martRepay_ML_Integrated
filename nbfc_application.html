@@ -399,14 +399,20 @@
     }
 
     @media (max-width: 720px) {
-      .page-wrap { padding: 14px; }
-      .topbar { padding: 12px 14px; }
-      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      html, body { overflow-x: hidden; max-width: 100vw; }
+      .page-wrap { padding: 12px; }
+      .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .topbar-left { flex-wrap: wrap; gap: 8px; min-width: 0; width: 100%; }
+      .card, .dossier-layout, .tab-bar { min-width: 0; max-width: 100%; }
+      .tab-bar { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
+      .tab-btn { white-space: nowrap; flex-shrink: 0; }
+      .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .kv-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 480px) {
-      .kpi-row { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
